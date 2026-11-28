@@ -19616,6 +19616,13 @@ window.AR = (function() {
     return all.find(function(p){ return p.id === id; });
   }
 
+  // G排口味：當天G腿全部是辣的 → 辣味G排，否則 → 原味G排
+  function steakLabelFor(items) {
+    function q(prod) { var x = (items || []).find(function(it){ return it.prod === prod; }); return x ? (parseFloat((x.actual != null) ? x.actual : ((x.actualQty != null) ? x.actualQty : x.qty)) || 0) : 0; }
+    var T = q('gleg'), S = q('gleg_spicy');
+    return (S > 0 && S >= T) ? '辣味G排' : '原味G排';
+  }
+
   function getSchd()   { try { return JSON.parse(localStorage.getItem(SCHD_KEY)   || '{}'); } catch(e){ return {}; } }
   function getActual() { try { return JSON.parse(localStorage.getItem(ACTUAL_KEY) || '{}'); } catch(e){ return {}; } }
   function saveActual(data) { try { localStorage.setItem(ACTUAL_KEY, JSON.stringify(data)); } catch(e){} }
@@ -19845,6 +19852,7 @@ window.AR = (function() {
         .filter(function(it){ return it.prod !== 'gleg_spicy'; })
         .map(function(it) {
           var p = prodById(it.prod);
+          if (it.prod === 'gleg_steak') p = { label: steakLabelFor(dayRec.items), unit: '鍋' };
           var planned = it.planned || 0;
           var actual  = it.actual  || 0;
           // G腿不顯示「(原X改Y)」註記，只顯示實際鍋數（跟其他一般品項的簡單格式一致）
@@ -19918,6 +19926,7 @@ window.AR = (function() {
       var p = prodById(it.prod);
       var lbl  = p ? p.label : it.prod;
       var unit = p ? p.unit  : '';
+      if (it.prod === 'gleg_steak') { lbl = steakLabelFor(items); unit = '鍋'; }
       var planned = it.planned || 0;
       var actual  = it.actual  || 0;
       var diff    = actual - planned;
@@ -20448,6 +20457,7 @@ window.AR = (function() {
           var p = PRODUCTS.find(function(pp) { return pp.id === it.prod; });
           var label   = p ? p.label : it.prod;
           var unit    = p ? p.unit  : '';
+          if (it.prod === 'gleg_steak') { label = steakLabelFor(dayRec.items); unit = '鍋'; }
           var planned = it.planned || 0;
           var actual  = it.actual  || 0;
           // G腿不顯示「原X改Y」備註，只匯出實際鍋數
