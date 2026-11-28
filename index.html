@@ -19617,10 +19617,14 @@ window.AR = (function() {
   }
 
   // G排口味：當天G腿全部是辣的 → 辣味G排，否則 → 原味G排
+  function glegOnlyQty(T, P) { // G腿（不含G排）鍋數：總數>G排→扣除；否則視為已經是G腿本身的數量
+    T = T||0; P = P||0;
+    return (P > 0 && T > P) ? Math.round((T-P)*100)/100 : T;
+  }
   function steakLabelFor(items) {
     function q(prod) { var x = (items || []).find(function(it){ return it.prod === prod; }); return x ? (parseFloat((x.actual != null) ? x.actual : ((x.actualQty != null) ? x.actualQty : x.qty)) || 0) : 0; }
-    var T = q('gleg'), S = q('gleg_spicy');
-    return (S > 0 && S >= T) ? '辣味G排' : '原味G排';
+    var T = q('gleg'), S = q('gleg_spicy'), P = q('gleg_steak');
+    return (S > 0 && S >= glegOnlyQty(T, P)) ? '辣味G排' : '原味G排';
   }
 
   function getSchd()   { try { return JSON.parse(localStorage.getItem(SCHD_KEY)   || '{}'); } catch(e){ return {}; } }
@@ -19858,13 +19862,13 @@ window.AR = (function() {
           var planned = it.planned || 0;
           var actual  = it.actual  || 0;
           var glegTotA = actual; // G腿總鍋數（含G排）
-          if (it.prod === 'gleg') { actual = Math.max(0, Math.round((glegTotA - stkA) * 100) / 100); if (actual <= 0) return ''; } // G腿欄位只顯示扣掉G排後的鍋數
+          if (it.prod === 'gleg') { actual = glegOnlyQty(glegTotA, stkA); if (actual <= 0) return ''; } // G腿欄位只顯示扣掉G排後的鍋數
           // G腿不顯示「(原X改Y)」註記，只顯示實際鍋數（跟其他一般品項的簡單格式一致）
           var cn = (it.prod !== 'gleg' && planned !== actual) ? '(原'+window.zqAR(it.prod,planned)+'改'+window.zqAR(it.prod,actual)+')' : '';
           if (it.prod === 'gleg' && glegSpicyItem) {
             var spActual = glegSpicyItem.actual || 0;
             // 當天G腿全部都是辣的（辣G腿數量＝G腿實際數量）→ 只顯示「辣G腿」，跟排程表一致
-            if (spActual > 0 && spActual === glegTotA) {
+            if (spActual > 0 && spActual >= actual) {
               return '🌶️ 辣G腿'+actual+(p?p.unit:'鍋');
             }
             // 部分辣、部分不辣 → 兩者都顯示
@@ -20470,13 +20474,13 @@ window.AR = (function() {
           var remark  = (it.prod !== 'gleg' && planned !== actual) ? '原'+planned+'改'+actual : '';
           var glegTotExp = actual; // G腿總鍋數（含G排）
           if (it.prod === 'gleg' && stkExp > 0) {
-            actual = Math.max(0, Math.round((glegTotExp - stkExp) * 100) / 100); // G腿欄位只匯出扣掉G排後的鍋數
-            if (actual <= 0) return; // 全部都是G排 → 不輸出G腿這列
+            actual = glegOnlyQty(glegTotExp, stkExp); // G腿欄位只匯出扣掉G排後的鍋數
+            if (actual <= 0) return;
           }
           if (it.prod === 'gleg' && glegSpicyItemExp) {
             var spActualExp = glegSpicyItemExp.actual || 0;
             // 當天G腿全部都是辣的 → 這一列直接改成「辣G腿」，跟排程表一致
-            if (spActualExp > 0 && spActualExp === glegTotExp) {
+            if (spActualExp > 0 && spActualExp >= actual) {
               label  = '辣G腿';
               remark = '';
             } else if (spActualExp > 0) {
