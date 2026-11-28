@@ -9392,8 +9392,31 @@ function recalcOilySeasoning() {
     var todayKey = fmtDate(now.getFullYear(), now.getMonth()+1, now.getDate());
     var totals = calcWeekSummary(weekDateList);
     var parts = [];
+    // 本週有G排時：G腿／G排依口味拆開統計（原味G腿、辣G腿、原味G排、辣G排）
+    var glegSplit = null;
+    if ((totals['gleg_steak'] || 0) > 0) {
+      glegSplit = { oG: 0, sG: 0, oS: 0, sS: 0 };
+      weekDateList.forEach(function(di) {
+        var rec = schedData[di.key];
+        if (!rec || !rec.items) return;
+        function q(prod) { var x = rec.items.find(function(it){ return it.prod === prod; }); return x ? (parseFloat((x.actualQty != null) ? x.actualQty : x.qty) || 0) : 0; }
+        var T = q('gleg'), S = q('gleg_spicy'), P = Math.min(q('gleg_steak'), T);
+        if (T <= 0) return;
+        if (S > 0 && S >= T) { glegSplit.sG += T - P; glegSplit.sS += P; }
+        else { glegSplit.sG += S; glegSplit.oS += P; glegSplit.oG += Math.max(0, T - S - P); }
+      });
+    }
+    function chip(label, v, unit) { return label + ' <strong style="color:var(--red)">' + (Math.round(v * 100) / 100) + '</strong><span style="color:var(--ink3)">' + unit + '</span>'; }
     PRODUCTS.forEach(function(p) {
       if (p.noWeekSummary) return;
+      if (glegSplit && (p.id === 'gleg_spicy' || p.id === 'gleg_steak')) return;
+      if (glegSplit && p.id === 'gleg') {
+        if (glegSplit.oG > 0) parts.push(chip('G腿（原味）', glegSplit.oG, p.unit));
+        if (glegSplit.sG > 0) parts.push(chip('辣G腿', glegSplit.sG, p.unit));
+        if (glegSplit.oS > 0) parts.push(chip('G排（原味）', glegSplit.oS, p.unit));
+        if (glegSplit.sS > 0) parts.push(chip('辣G排', glegSplit.sS, p.unit));
+        return;
+      }
       if ((totals[p.id] || 0) > 0) parts.push(p.label + ' <strong style="color:var(--red)">' + window.zq(p.id, totals[p.id]) + '</strong><span style="color:var(--ink3)">' + p.unit + '</span>');
     });
     var wkStart = weekDateList[0].key.slice(5).replace('-','/');
