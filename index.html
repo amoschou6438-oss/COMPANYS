@@ -1752,7 +1752,7 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
         <div class="input-block-title">🌿 主要原料</div>
         <div class="irow"><label>香菇頭</label><div class="ifield"><input type="number" id="home_inv_mushrHead" min="0" step="0.1" oninput="window.homeSyncStock('home_inv_mushrHead','nw_inv_mushrHead')"><span class="unit">斤</span></div><span class="home-est">下週預計剩 <b id="home_est_mushrHead">—</b> 斤</span></div>
         <div class="irow"><label>碎肉</label><div class="ifield"><input type="number" id="home_inv_mince" min="0" step="0.1" oninput="window.homeSyncStock('home_inv_mince','nw_inv_mince')"><span class="unit">斤</span></div><span class="home-est">下週預計剩 <b id="home_est_mince">—</b> 斤</span></div>
-        <div class="irow" id="home_mince_bonus_row" style="border-bottom:none;padding-top:0;display:none"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;width:100%;font-size:14px;color:var(--gold)"><input type="checkbox" id="home_mince_dumpling_bonus" style="width:20px;height:20px;flex:0 0 auto;accent-color:var(--gold)" onchange="window.setMinceDumplingBonus(this.checked)"><span>水餃碎肉多56斤</span></label></div>
+        <div class="irow" id="home_mince_bonus_row" style="border-bottom:none;padding-top:0;display:none"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;width:100%;font-size:14px;color:var(--gold)"><input type="checkbox" id="home_mince_dumpling_bonus" style="width:20px;height:20px;flex:0 0 auto;accent-color:var(--gold)" onchange="window.setMinceDumplingBonus(this.checked)"><span>水餃碎肉多50斤</span></label></div>
         <div class="irow"><label>菜脯</label><div class="ifield"><input type="number" id="home_inv_radish" min="0" step="0.1" oninput="window.homeSyncStock('home_inv_radish','nw_inv_radish')"><span class="unit">斤</span></div><span class="home-est">下週預計剩 <b id="home_est_radish">—</b> 斤</span></div>
       </div>
 
@@ -2022,9 +2022,9 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
 
       <div class="input-block" style="--label-w:9.5em">
         <div class="input-block-title">🌿 主要原料</div>
-        <div class="irow" style="flex-wrap:wrap;row-gap:4px"><label>香菇頭</label><div class="ifield"><input type="number" id="nw_inv_mushrHead" value="0" min="0" step="0.1" oninput="saveNwInputs();invCkClear('inv_mushrHead')"><span class="unit">斤</span></div><span style="font-size:14px;color:var(--green);white-space:nowrap;margin-left:4px">預計剩 <span id="nw_est_rem_mushrHead" style="font-weight:700">—</span> 斤</span><button class="invck-btn" id="nw_invck-btn-inv_mushrHead" onclick="nwInvCkDone('inv_mushrHead','nw_inv_mushrHead')">尚未盤點</button><span class="invck-status" id="nw_invck-status-inv_mushrHead"></span></div>
-        <div class="irow" style="flex-wrap:wrap;row-gap:4px"><label>碎肉</label><div class="ifield"><input type="number" id="nw_inv_mince" value="0" min="0" step="0.1" oninput="saveNwInputs();invCkClear('inv_mince')"><span class="unit">斤</span></div><span style="font-size:14px;color:var(--green);white-space:nowrap;margin-left:4px">預計剩 <span id="nw_est_rem_mince" style="font-weight:700">—</span> 斤</span><button class="invck-btn" id="nw_invck-btn-inv_mince" onclick="nwInvCkDone('inv_mince','nw_inv_mince')">尚未盤點</button><span class="invck-status" id="nw_invck-status-inv_mince"></span></div>
-        <div class="irow" style="flex-wrap:wrap;row-gap:4px"><label>菜脯</label><div class="ifield"><input type="number" id="nw_inv_radish" value="0" min="0" step="0.1" oninput="saveNwInputs();invCkClear('inv_radish')"><span class="unit">斤</span></div><span style="font-size:14px;color:var(--green);white-space:nowrap;margin-left:4px">預計剩 <span id="nw_est_rem_radish" style="font-weight:700">—</span> 斤</span><button class="invck-btn" id="nw_invck-btn-inv_radish" onclick="nwInvCkDone('inv_radish','nw_inv_radish')">尚未盤點</button><span class="invck-status" id="nw_invck-status-inv_radish"></span></div>
+        <div class="irow" style="flex-wrap:wrap;row-gap:4px"><label>香菇頭</label><div class="ifield"><input type="number" id="nw_inv_mushrHead" value="0" min="0" step="0.1" oninput="saveNwInputs();invCkClear('inv_mushrHead')"><span class="unit">斤</span></div><span style="font-size:14px;color:var(--green);white-space:nowrap;margin-left:4px">預計剩 <span id="nw_est_rem_mushrHead" style="font-weight:700">—</span> 斤</span><button class="invck-btn" id="nw_invck-btn-inv_mushrHead" onclick="nwInvCkDone('inv_mushrHead','nw_inv_mushrHead')">尚未盤點</button><span class="invck-status" id="nw_invck-status-inv_mushrHead"></span><select data-invtm="inv_mushrHead" onchange="setInvTiming('inv_mushrHead',this.value)" title="盤點時機" style="font-size:13px;padding:3px 6px;border:1px solid var(--gold);border-radius:6px;background:#fff;color:var(--ink)"><option value="pre">泡料前盤點（上週剩）</option><option value="post">泡料後盤點（已含下週量）</option></select></div>
+        <div class="irow" style="flex-wrap:wrap;row-gap:4px"><label>碎肉</label><div class="ifield"><input type="number" id="nw_inv_mince" value="0" min="0" step="0.1" oninput="saveNwInputs();invCkClear('inv_mince')"><span class="unit">斤</span></div><span style="font-size:14px;color:var(--green);white-space:nowrap;margin-left:4px">預計剩 <span id="nw_est_rem_mince" style="font-weight:700">—</span> 斤</span><button class="invck-btn" id="nw_invck-btn-inv_mince" onclick="nwInvCkDone('inv_mince','nw_inv_mince')">尚未盤點</button><span class="invck-status" id="nw_invck-status-inv_mince"></span><select data-invtm="inv_mince" onchange="setInvTiming('inv_mince',this.value)" title="盤點時機" style="font-size:13px;padding:3px 6px;border:1px solid var(--gold);border-radius:6px;background:#fff;color:var(--ink)"><option value="pre">泡料前盤點（上週剩）</option><option value="post">泡料後盤點（已含下週量）</option></select></div>
+        <div class="irow" style="flex-wrap:wrap;row-gap:4px"><label>菜脯</label><div class="ifield"><input type="number" id="nw_inv_radish" value="0" min="0" step="0.1" oninput="saveNwInputs();invCkClear('inv_radish')"><span class="unit">斤</span></div><span style="font-size:14px;color:var(--green);white-space:nowrap;margin-left:4px">預計剩 <span id="nw_est_rem_radish" style="font-weight:700">—</span> 斤</span><button class="invck-btn" id="nw_invck-btn-inv_radish" onclick="nwInvCkDone('inv_radish','nw_inv_radish')">尚未盤點</button><span class="invck-status" id="nw_invck-status-inv_radish"></span><select data-invtm="inv_radish" onchange="setInvTiming('inv_radish',this.value)" title="盤點時機" style="font-size:13px;padding:3px 6px;border:1px solid var(--gold);border-radius:6px;background:#fff;color:var(--ink)"><option value="pre">泡料前盤點（上週剩）</option><option value="post">泡料後盤點（已含下週量）</option></select></div>
       </div>
 
       <div class="input-block" style="--label-w:9.5em">
@@ -3019,7 +3019,7 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
     <div class="card-title">需求計算結果</div>
     <div id="mushroom-calc"></div>
     <div class="sep"></div>
-    <div class="notice">香菇頭1包25kg泡後約93斤 ／ 碎肉1袋20kg泡後約70斤 ／ 菜脯1箱12kg洗後約15斤</div>
+    <div class="notice">香菇頭1包25kg泡後約93斤 ／ 碎肉1袋20kg泡後約67斤 ／ 菜脯1箱12kg洗後約15斤</div>
   </div>
 
   <div class="card" style="margin-top:16px">
@@ -5966,7 +5966,7 @@ function recalcAll() {
   if (mc) {
     const triCookPotsM = triCookPots; // 已在外層計算
     const mHead = q.wontonFill * 15 + triCookPots * 2 + q.triNext * 2 + q.dumpXC * 2 + q.dumpHQFill * 15 + q.minced * 6 + chiliHeadCalc(window._overviewSource === 'nw' ? 'nw' : 'cur', q.mincedChili, q.minced).jin;
-    const mMince = q.wontonFill * 28 + triCookPots * 28 + q.dumpHQFill * 36 + q.triNext * 28 + ((window._overviewSource === 'nw' && window.getMinceDumplingBonus && window.getMinceDumplingBonus()) ? 56 : 0);
+    const mMince = q.wontonFill * 28 + triCookPots * 28 + q.dumpHQFill * 36 + q.triNext * 28 + ((window._overviewSource === 'nw' && window.getMinceDumplingBonus && window.getMinceDumplingBonus()) ? 50 : 0);
     const mRadish = triCookPotsM * 10 + q.dumpXC * 3 + q.triNext * 10;
     // 庫存讀取：nw 模式時讀取庫存，優先使用本週預計剩快照（_curEstRem），已盤點則用盤點值
     var _nwCkIds = { 'nw_inv_mushrHead':'inv_mushrHead', 'nw_inv_mince':'inv_mince', 'nw_inv_radish':'inv_radish' };
@@ -6077,9 +6077,13 @@ function recalcAll() {
     const mHeadTotal = mHead + zMushrHead;
     const mMinceTotal = mMince + zMince;
 
-    const needH = Math.max(0, mHeadTotal - invH);
-    const needM = Math.max(0, mMinceTotal - invM);
-    const needR = Math.max(0, mRadish - invR);
+    const _isCurB1 = window._overviewSource !== 'nw';
+    const addH = window.invPreAdd('inv_mushrHead', mHeadTotal, _isCurB1);
+    const addM = window.invPreAdd('inv_mince',     mMinceTotal, _isCurB1);
+    const addR = window.invPreAdd('inv_radish',    mRadish,    _isCurB1);
+    const needH = Math.max(0, mHeadTotal - invH - addH);
+    const needM = Math.max(0, mMinceTotal - invM - addM);
+    const needR = Math.max(0, mRadish - invR - addR);
     const needZR = Math.max(0, zCaipoJin - invZR);
     window._zCaipoBoxCalc  = zCaipoBox;  // 供換算值及狀態區塊使用
     window._zMushrHeadCalc = zMushrHead; // 供製作數量摘要使用
@@ -6110,20 +6114,20 @@ function recalcAll() {
     if (triCookPots            > 0) minceParts.push(`三角圓${triCookPots}鍋×28`);
     if (q.dumpHQFill           > 0) minceParts.push(`紅麴水餃料${q.dumpHQFill}鍋×36`);
     if (q.triNext              > 0) minceParts.push(`下禮拜先備${q.triNext}鍋×28`);
-    if (window._overviewSource === 'nw' && window.getMinceDumplingBonus && window.getMinceDumplingBonus()) minceParts.push('水餃碎肉多56');
+    if (window._overviewSource === 'nw' && window.getMinceDumplingBonus && window.getMinceDumplingBonus()) minceParts.push('水餃碎肉多50');
     if (zMince                 > 0) minceParts.push(totalZi > 0 ? `粽子菜脯料碎肉${zMince}斤（含庫存/油飯調整）` : `油飯需炒菜脯料碎肉${zMince}斤`);
     const detailM = minceParts.length > 0
       ? `<div style="font-size:10px;color:var(--ink3);font-weight:400">${minceParts.join(' + ')}</div>` : '';
 
     // 使用後預估剩餘量 = 換算量(包/袋/箱) * 單位斤數 - 仍需(斤)
-    // 香菇頭: 1包=93斤, 碎肉: 1袋=70斤, 菜脯: 1箱=15斤
+    // 香菇頭: 1包=93斤, 碎肉: 1袋=67斤, 菜脯: 1箱=15斤
     const convertH = Math.ceil(needH/93); // 需補包數
-    const estRemH = convertH > 0 ? (convertH * 93 - needH) : (invH - mHeadTotal >= 0 ? invH - mHeadTotal : 0);
-    const convertM = Math.ceil(needM/70);
-    const minceDumplingBonus = 0; // 水餃碎肉56斤已改為計入需求，不再加在預計剩餘量
-    const estRemM = (convertM > 0 ? (convertM * 70 - needM) : (invM - mMinceTotal >= 0 ? invM - mMinceTotal : 0)) + minceDumplingBonus;
+    const estRemH = convertH > 0 ? (convertH * 93 - needH) : (invH + addH - mHeadTotal >= 0 ? invH + addH - mHeadTotal : 0);
+    const convertM = Math.ceil(needM/67);
+    const minceDumplingBonus = 0; // 水餃碎肉50斤已改為計入需求，不再加在預計剩餘量
+    const estRemM = (convertM > 0 ? (convertM * 67 - needM) : (invM + addM - mMinceTotal >= 0 ? invM + addM - mMinceTotal : 0)) + minceDumplingBonus;
     const convertR = Math.ceil(needR/15);
-    const estRemR = convertR > 0 ? (convertR * 15 - needR) : (invR - mRadish >= 0 ? invR - mRadish : 0);
+    const estRemR = convertR > 0 ? (convertR * 15 - needR) : (invR + addR - mRadish >= 0 ? invR + addR - mRadish : 0);
 
     mc.innerHTML = `<div class="calc-scroll"><table class="data-table calc-table"><thead><tr>
       <th style="color:var(--gold2)">原料</th><th class="num" style="color:var(--gold2)">需求(斤)</th><th class="num" style="color:var(--gold2)">庫存(斤)</th><th class="num" style="color:var(--gold2)">仍需(斤)</th><th style="color:var(--gold2)">換算</th><th class="num" style="color:var(--gold2)">使用後預估剩餘量(斤)</th><th style="color:var(--gold2)">狀態</th>
@@ -6132,7 +6136,7 @@ function recalcAll() {
         <td class="num" style="color:var(--green);font-weight:700">${estRemH}</td>
         <td><span class="badge ${needH > 0 ? 'badge-out' : 'badge-ok'}">${needH > 0 ? '需補' : '足夠'}</span></td></tr>
       <tr><td style="color:var(--gold)">碎肉${detailM}</td><td class="num">${mMinceTotal}</td><td class="num">${invM}</td><td class="num">${needM}</td><td>${needM > 0 ? convertM+'袋' : '-'}</td>
-        <td class="num" style="color:var(--green);font-weight:700">${estRemM}${minceDumplingBonus ? '<div style="font-size:10px;color:var(--gold);font-weight:400">含水餃+56</div>' : ''}</td>
+        <td class="num" style="color:var(--green);font-weight:700">${estRemM}${minceDumplingBonus ? '<div style="font-size:10px;color:var(--gold);font-weight:400">含水餃+50</div>' : ''}</td>
         <td><span class="badge ${needM > 0 ? 'badge-out' : 'badge-ok'}">${needM > 0 ? '需補' : '足夠'}</span></td></tr>
       <tr><td style="color:var(--gold)">菜脯<div style="font-size:10px;color:var(--ink3);font-weight:400">三角圓需炒${triCookPotsM}鍋×10 + 香椿水餃${q.dumpXC}鍋×3 + 下禮拜先備${q.triNext}鍋×10</div></td><td class="num">${mRadish}</td><td class="num">${invR}</td><td class="num">${needR}</td><td>${needR > 0 ? convertR+'箱' : '-'}</td>
         <td class="num" style="color:var(--green);font-weight:700">${estRemR}</td>
@@ -6524,7 +6528,7 @@ function recalcAll() {
     var zMince2     = totalZi2 > 0 ? Math.ceil(256 * 3 * zRatio2 * 37.5 / 600) : 0;
 
     var mHead2   = q.wontonFill*15 + triCookPots*2 + q.triNext*2 + q.dumpXC*2 + q.dumpHQFill*15 + q.minced*6 + chiliHeadCalc(window._overviewSource === 'nw' ? 'nw' : 'cur', q.mincedChili, q.minced).jin + zMushrHead2;
-    var mMince2  = q.wontonFill*28 + triCookPots*28 + q.dumpHQFill*36 + q.triNext*28 + zMince2 + ((window._overviewSource === 'nw' && window.getMinceDumplingBonus && window.getMinceDumplingBonus()) ? 56 : 0);
+    var mMince2  = q.wontonFill*28 + triCookPots*28 + q.dumpHQFill*36 + q.triNext*28 + zMince2 + ((window._overviewSource === 'nw' && window.getMinceDumplingBonus && window.getMinceDumplingBonus()) ? 50 : 0);
     var mRadish2 = triCookPots*10 + q.dumpXC*3 + q.triNext*10;
 
     // nw 模式時讀取庫存，優先使用本週預計剩快照（_curEstRem），已盤點則用盤點值
@@ -6551,9 +6555,10 @@ function recalcAll() {
     var invR2 = _getMainInv2('nw_inv_radish',    'inv_radish');
     var invZR2 = getVal('inv_zRadish');
 
-    var needH2 = Math.max(0, mHead2  - invH2);
-    var needM2 = Math.max(0, mMince2 - invM2);
-    var needR2 = Math.max(0, mRadish2 - invR2);
+    var _isCurB2 = window._overviewSource !== 'nw';
+    var needH2 = Math.max(0, mHead2  - invH2 - window.invPreAdd('inv_mushrHead', mHead2,  _isCurB2));
+    var needM2 = Math.max(0, mMince2 - invM2 - window.invPreAdd('inv_mince',     mMince2, _isCurB2));
+    var needR2 = Math.max(0, mRadish2 - invR2 - window.invPreAdd('inv_radish',   mRadish2, _isCurB2));
 
     // 粽子菜脯：仍需 = 需求計算結果的換算(zCaipoBox)，與主計算同步
     var zCaipoLiang2 = totalZi2 > 0 ? Math.ceil(352 * 3 * zRatio2) : 0;
@@ -6565,7 +6570,7 @@ function recalcAll() {
     var items = [];
 
     // 各項目只在需求>0或庫存>0時顯示；全為0則隱藏
-    // 仍需換算：香菇頭→包(93斤/包)、碎肉→袋(70斤/袋)、菜脯→箱(15斤/箱)
+    // 仍需換算：香菇頭→包(93斤/包)、碎肉→袋(67斤/袋)、菜脯→箱(15斤/箱)
     if (needH2 > 0) {
       items.push({
         name: '🍄 香菇頭',
@@ -6582,7 +6587,7 @@ function recalcAll() {
         name: '🥩 碎肉',
         rows: [
           { label:'庫存', val: invM2+'斤' },
-          { label:'仍需', val: Math.ceil(needM2/70)+'袋', red: true }
+          { label:'仍需', val: Math.ceil(needM2/67)+'袋', red: true }
         ],
         ok: false
       });
@@ -7329,6 +7334,23 @@ function syncCwDisplay() {
   })();
 }
 
+// ====== 盤點時機（泡料前／泡料後）======
+// 每週一會泡「下週」要用的料。盤點在泡料前＝上週剩的量，不含「這週要用、上週一已泡好」的量；
+// 泡料後＝已含。預設「泡料前」：計算本週時，把本週用量視為已備妥，預計剩即等於盤點值。
+window.getInvTiming = function(ckId) {
+  try { return localStorage.getItem('invtm_' + ckId) === 'post' ? 'post' : 'pre'; } catch(e) { return 'pre'; }
+};
+window.setInvTiming = function(ckId, v) {
+  try { localStorage.setItem('invtm_' + ckId, v === 'post' ? 'post' : 'pre'); } catch(e) {}
+  document.querySelectorAll('select[data-invtm="' + ckId + '"]').forEach(function(el){ el.value = window.getInvTiming(ckId); });
+  if (typeof recalcAll === 'function') recalcAll();
+};
+// 本週（cur 模式）計算時，額外視為已有庫存的量（＝本週用量）
+window.invPreAdd = function(ckId, thisWeekNeed, isCur) {
+  if (!isCur) return 0;
+  return window.getInvTiming(ckId) === 'pre' ? (thisWeekNeed || 0) : 0;
+};
+
 // ====== nw_inv_* 自動填入「預計剩」輔助函數 ======
 // 優先序：已盤點（invck_* 有記錄）> 預計剩（est_rem_* 顯示值）> 目前欄位值
 // 只在欄位未被使用者手動修改（無 _nwManualEdit flag）且未盤點鎖定時更新。
@@ -7371,6 +7393,11 @@ function _autoFillNwInvFromEstRem() {
   }
 }
 
+document.addEventListener('DOMContentLoaded', function() {
+  ['inv_mushrHead','inv_mince','inv_radish'].forEach(function(id){
+    document.querySelectorAll('select[data-invtm="' + id + '"]').forEach(function(el){ el.value = window.getInvTiming(id); });
+  });
+});
 function saveNwInputs() {
   // 注意：不在此處呼叫 _autoFillNwInvFromEstRem()，避免每次儲存都改寫 nw_inv_tri_left 造成震盪
   // nw_inv_tri_left 的預計剩同步改由 setOverviewSource 切換時一次性處理
@@ -7621,7 +7648,7 @@ function buildDryGoodsSummaryText(totals, prefix) {
   var mHead = wontonFill*15 + triCookPots*2 + triNext*2 + dumpXC*2 +
               dumpHQFill*15 + minced*6 + chiliHeadCalc(p2 === 'nw' ? 'nw' : 'cur', mincedChili, minced).jin;
   // 碎肉需求(斤)
-  var mMince = wontonFill*28 + triCookPots*28 + dumpHQFill*36 + triNext*28 + ((p2 === 'nw' && window.getMinceDumplingBonus && window.getMinceDumplingBonus()) ? 56 : 0);
+  var mMince = wontonFill*28 + triCookPots*28 + dumpHQFill*36 + triNext*28 + ((p2 === 'nw' && window.getMinceDumplingBonus && window.getMinceDumplingBonus()) ? 50 : 0);
   // 菜脯需求(斤)
   var mRadish = triCookPots*10 + dumpXC*3 + triNext*10;
 
@@ -7674,9 +7701,10 @@ function buildDryGoodsSummaryText(totals, prefix) {
   var invM = _getInv('inv_mince',     'nw_inv_mince');
   var invR = _getInv('inv_radish',    'nw_inv_radish');
 
-  var needH = Math.max(0, mHead + zMushrHead - invH);
-  var needM = Math.max(0, mMince + zMince    - invM);
-  var needR = Math.max(0, mRadish             - invR);
+  var _isCurB3 = (_p !== 'nw');
+  var needH = Math.max(0, mHead + zMushrHead - invH - window.invPreAdd('inv_mushrHead', mHead + zMushrHead, _isCurB3));
+  var needM = Math.max(0, mMince + zMince    - invM - window.invPreAdd('inv_mince',     mMince + zMince,    _isCurB3));
+  var needR = Math.max(0, mRadish             - invR - window.invPreAdd('inv_radish',    mRadish,            _isCurB3));
   var dryParts = [];
   // 記錄哪些品項已盤點，用於摘要標註
   // 組 dryParts（需補項目）及 _dryCheckedLabel（已盤點標註，顯示在摘要末尾）
@@ -7688,7 +7716,7 @@ function buildDryGoodsSummaryText(totals, prefix) {
     _dryCheckedParts.push('香菇頭足夠');
   }
   if (needM > 0) {
-    var _mStr = '碎肉' + Math.ceil(needM/70) + '袋';
+    var _mStr = '碎肉' + Math.ceil(needM/67) + '袋';
     dryParts.push(_p === 'nw' && _invMChecked ? _mStr + '（已盤點）' : _mStr);
   } else if (_p === 'nw' && _invMChecked) {
     _dryCheckedParts.push('碎肉足夠');
@@ -21596,7 +21624,7 @@ function debugFixNow() {
   var HOME_ZONGZI_SRC_IDS = ['inv_gLegFill', 'inv_mushroom', 'inv_redMeat', 'inv_whiteMeat', 'inv_corner', 'inv_chestnut', 'inv_zBanfanExtra'];
   var HOME_ZONGZI_NW_IDS = ['nw_inv_gLegFill', 'nw_inv_mushroom', 'nw_inv_redMeat', 'nw_inv_whiteMeat', 'nw_inv_corner', 'nw_inv_chestnut', 'nw_inv_zBanfanExtra'];
 
-  // ── 碎肉：下週有做水餃 → 下週使用後預估剩餘量 +56 斤 ──
+  // ── 碎肉：下週有做水餃 → 下週使用後預估剩餘量 +50 斤 ──
   window.nwHasDumplings = function() {
     return ['nw_q_dumplings_xc'].some(function(id) {
       var el = document.getElementById(id);
@@ -21690,12 +21718,12 @@ function debugFixNow() {
     try { localStorage.setItem('mince_dumpling_bonus', on ? '1' : '0'); } catch(e) {}
     var cb = document.getElementById('home_mince_dumpling_bonus');
     if (cb) cb.checked = !!on;
-    // 先即時調整視窗內碎肉預計剩（勾選 -56、取消 +56），再由完整重算校正為精確值
+    // 先即時調整視窗內碎肉預計剩（勾選 -50、取消 +50），再由完整重算校正為精確值
     try {
       var _d = document.getElementById('home_est_mince');
       var _wasOn = window._homeBonusShown === true;
       if (_d && !isNaN(parseFloat(_d.textContent)) && _wasOn !== !!on) {
-        _d.textContent = Math.round((parseFloat(_d.textContent) + (on ? -56 : 56)) * 10) / 10;
+        _d.textContent = Math.round((parseFloat(_d.textContent) + (on ? -50 : 50)) * 10) / 10;
       }
       window._homeBonusShown = !!on;
     } catch(e) {}
