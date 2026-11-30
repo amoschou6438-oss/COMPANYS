@@ -1750,10 +1750,10 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
 
       <div class="input-block" style="--label-w:9.5em">
         <div class="input-block-title">🌿 主要原料</div>
-        <div class="irow"><label>香菇頭</label><div class="ifield"><input type="number" id="home_inv_mushrHead" min="0" step="0.1" oninput="window.homeSyncStock('home_inv_mushrHead','nw_inv_mushrHead')"><span class="unit">斤</span></div><span class="home-est">下週預計剩 <b id="home_est_mushrHead">—</b> 斤</span></div>
-        <div class="irow"><label>碎肉</label><div class="ifield"><input type="number" id="home_inv_mince" min="0" step="0.1" oninput="window.homeSyncStock('home_inv_mince','nw_inv_mince')"><span class="unit">斤</span></div><span class="home-est">下週預計剩 <b id="home_est_mince">—</b> 斤</span></div>
+        <div class="irow" style="flex-wrap:wrap"><label>香菇頭</label><div class="ifield"><input type="number" id="home_inv_mushrHead" min="0" step="0.1" oninput="window.homeSyncStock('home_inv_mushrHead','nw_inv_mushrHead')"><span class="unit">斤</span></div><span class="home-est">下週預計剩 <b id="home_est_mushrHead">—</b> 斤</span><select data-invtm="inv_mushrHead" onchange="setInvTiming('inv_mushrHead',this.value)" title="盤點時機" style="flex-basis:100%;margin-top:4px;font-size:13px;padding:4px 6px;border:1px solid var(--gold);border-radius:6px;background:#fff;color:var(--ink)"><option value="pre">泡料前盤點（上週剩）</option><option value="post">泡料後盤點（已含下週量）</option></select></div>
+        <div class="irow" style="flex-wrap:wrap"><label>碎肉</label><div class="ifield"><input type="number" id="home_inv_mince" min="0" step="0.1" oninput="window.homeSyncStock('home_inv_mince','nw_inv_mince')"><span class="unit">斤</span></div><span class="home-est">下週預計剩 <b id="home_est_mince">—</b> 斤</span><select data-invtm="inv_mince" onchange="setInvTiming('inv_mince',this.value)" title="盤點時機" style="flex-basis:100%;margin-top:4px;font-size:13px;padding:4px 6px;border:1px solid var(--gold);border-radius:6px;background:#fff;color:var(--ink)"><option value="pre">泡料前盤點（上週剩）</option><option value="post">泡料後盤點（已含下週量）</option></select></div>
         <div class="irow" id="home_mince_bonus_row" style="border-bottom:none;padding-top:0;display:none"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;width:100%;font-size:14px;color:var(--gold)"><input type="checkbox" id="home_mince_dumpling_bonus" style="width:20px;height:20px;flex:0 0 auto;accent-color:var(--gold)" onchange="window.setMinceDumplingBonus(this.checked)"><span>水餃碎肉多50斤</span></label></div>
-        <div class="irow"><label>菜脯</label><div class="ifield"><input type="number" id="home_inv_radish" min="0" step="0.1" oninput="window.homeSyncStock('home_inv_radish','nw_inv_radish')"><span class="unit">斤</span></div><span class="home-est">下週預計剩 <b id="home_est_radish">—</b> 斤</span></div>
+        <div class="irow" style="flex-wrap:wrap"><label>菜脯</label><div class="ifield"><input type="number" id="home_inv_radish" min="0" step="0.1" oninput="window.homeSyncStock('home_inv_radish','nw_inv_radish')"><span class="unit">斤</span></div><span class="home-est">下週預計剩 <b id="home_est_radish">—</b> 斤</span><select data-invtm="inv_radish" onchange="setInvTiming('inv_radish',this.value)" title="盤點時機" style="flex-basis:100%;margin-top:4px;font-size:13px;padding:4px 6px;border:1px solid var(--gold);border-radius:6px;background:#fff;color:var(--ink)"><option value="pre">泡料前盤點（上週剩）</option><option value="post">泡料後盤點（已含下週量）</option></select></div>
       </div>
 
       <div class="input-block" style="--label-w:9.5em">
@@ -7393,11 +7393,11 @@ function _autoFillNwInvFromEstRem() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+(function(){ var _f=function() {
   ['inv_mushrHead','inv_mince','inv_radish'].forEach(function(id){
     document.querySelectorAll('select[data-invtm="' + id + '"]').forEach(function(el){ el.value = window.getInvTiming(id); });
   });
-});
+}; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _f); else _f(); })();
 function saveNwInputs() {
   // 注意：不在此處呼叫 _autoFillNwInvFromEstRem()，避免每次儲存都改寫 nw_inv_tri_left 造成震盪
   // nw_inv_tri_left 的預計剩同步改由 setOverviewSource 切換時一次性處理
