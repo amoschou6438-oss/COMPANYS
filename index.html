@@ -5975,8 +5975,8 @@ function recalcAll() {
         var ckId = _nwCkIds[nwId];
         var isChecked = false;
         try { isChecked = ckId && !!localStorage.getItem('invck_' + ckId); } catch(e) {}
-        if (isChecked && !(window._curEstRem && window._curEstRem[cwId] != null)) {
-          // 已盤點：用盤點實際值（下週一律以本週預計剩為準，僅在尚無預計剩快照時才退回盤點值）
+        if (isChecked) {
+          // 已盤點：用盤點實際值
           var nwEl = document.getElementById(nwId);
           return nwEl ? (parseFloat(nwEl.value) || 0) : 0;
         }
@@ -6534,7 +6534,7 @@ function recalcAll() {
         var ckId2 = _nwCkIds2[nwId];
         var isChecked2 = false;
         try { isChecked2 = ckId2 && !!localStorage.getItem('invck_' + ckId2); } catch(e) {}
-        if (isChecked2 && !(window._curEstRem && window._curEstRem[cwId] != null)) {
+        if (isChecked2) {
           var nwEl2 = document.getElementById(nwId);
           return nwEl2 ? (parseFloat(nwEl2.value) || 0) : 0;
         }
@@ -7654,7 +7654,7 @@ function buildDryGoodsSummaryText(totals, prefix) {
       var ckId = _nwCkIdsB[cwId];
       var isChecked = false;
       try { isChecked = ckId && !!localStorage.getItem('invck_' + ckId); } catch(e) {}
-      if (window._curEstRem && window._curEstRem[cwId] != null) { // 下週庫存一律以「下週預計剩」為準
+      if (!isChecked && window._curEstRem && window._curEstRem[cwId] != null) {
         return window._curEstRem[cwId];
       }
       var nwEl = document.getElementById(nwId);
