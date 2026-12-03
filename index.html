@@ -8568,6 +8568,21 @@ function recalcOilySeasoning() {
     { id:'dump_powder',        label:'水餃粉',       unit:'份' },
   ];
   window._PRODUCTS = PRODUCTS;
+  // 排程新增品項：選到品項時自動帶入的預設數量
+  window.SCHED_DEFAULT_QTY = {
+    wonton:42, wonton_fill:4, dumplings_xc:10, dumplings_hq:1, dumplings_hq_fill:1,
+    triangle:8, gleg:13, zongzi_d:4, minced:1, minced_chili:1, curry:12,
+    black_pepper_sauce:4, mushroom_sauce:4, fried_mushr:5, sesame_monkey:2,
+    soup_refill:2, rice_sauce:1, white_sauce:2, red_sauce:2, green_sauce:1,
+    pepper_salt:1, sesame_ginger:1, egg_crepe:1, dump_powder:1
+  };
+  window.schedApplyDefaultQty = function(dateKey) {
+    var sel = document.getElementById('sched-prod-' + dateKey);
+    var q = document.getElementById('sched-qty-' + dateKey);
+    if (!sel || !q) return;
+    var d = window.SCHED_DEFAULT_QTY[sel.value];
+    q.value = (d !== undefined) ? d : '';
+  };
   // G排：從當天G腿總鍋數中分出來的鍋數。當天全部是辣味 → 辣味G排；否則 → 原味G排
   // T=G腿總鍋數、S=辣G腿鍋數、P=G排鍋數；回傳摘要字串（P<=0 回傳 null）
   window._glegSteakStr = function(T, cn, S, P, unit) {
@@ -9817,13 +9832,13 @@ function recalcOilySeasoning() {
     html += '</div>';
 
     html += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px">';
-    html += '<select id="sched-prod-' + dateKey + '" style="padding:6px 10px;border:1px solid var(--border);border-radius:4px;background:#fffef9;font-family:\'Noto Sans TC\',sans-serif;font-size:13px;color:var(--ink2)">';
+    html += '<select id="sched-prod-' + dateKey + '" onchange="schedApplyDefaultQty(\'' + dateKey + '\')" style="padding:6px 10px;border:1px solid var(--border);border-radius:4px;background:#fffef9;font-family:\'Noto Sans TC\',sans-serif;font-size:13px;color:var(--ink2)">';
     PRODUCTS.forEach(function(p) {
       if (p.hidden) return;
       html += '<option value="' + p.id + '">' + p.label + '（' + p.unit + '）</option>';
     });
     html += '</select>';
-    html += '<input type="number" id="sched-qty-' + dateKey + '" min="0" value="" placeholder="數量" onkeydown="if(event.key===\'Enter\'){schedAddItem(\'' + dateKey + '\');event.preventDefault();}" style="width:80px;padding:6px 8px;border:1px solid var(--border);border-radius:4px;font-size:14px;font-weight:700;color:var(--red);text-align:center;background:#fffef9;font-family:\'Noto Sans TC\',sans-serif">';
+    html += '<input type="number" id="sched-qty-' + dateKey + '" min="0" value="' + ((window.SCHED_DEFAULT_QTY && window.SCHED_DEFAULT_QTY[(PRODUCTS.find(function(x){return !x.hidden;})||{}).id]) || '') + '" placeholder="數量" onkeydown="if(event.key===\'Enter\'){schedAddItem(\'' + dateKey + '\');event.preventDefault();}" style="width:80px;padding:6px 8px;border:1px solid var(--border);border-radius:4px;font-size:14px;font-weight:700;color:var(--red);text-align:center;background:#fffef9;font-family:\'Noto Sans TC\',sans-serif">';
     html += '<button class="btn btn-primary" onclick="schedAddItem(\'' + dateKey + '\')" style="padding:6px 14px;font-size:13px">＋新增</button>';
     html += '</div>';
 
