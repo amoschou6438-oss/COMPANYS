@@ -21961,6 +21961,38 @@ function debugFixNow() {
     if (emptyEl) emptyEl.style.display = (snap.convertShow || snap.zoShow) ? 'none' : '';
   }
 
+  // 下週有做香椿水餃 → 另列水餃碎肉、冬粉、水餃粉
+  // 每鍋：乾碎肉 2.5kg（1袋20kg＝8鍋）、冬粉 7包/5鍋（無條件進位）、水餃粉 1斤（1包4斤）
+  function _prepCalcAppendDumpling() {
+    var qtyEl = document.getElementById('nw_q_dumplings_xc');
+    var pots = qtyEl ? (parseFloat(qtyEl.value) || 0) : 0;
+    var box = document.getElementById('prepcalc-nw-convert');
+    if (!box || pots <= 0) return;
+    function jinLiang(liang) {
+      var j = Math.floor(liang / 16), l = liang % 16;
+      return (j > 0 ? j + '斤' : '') + (l > 0 ? l + '兩' : '') || '0兩';
+    }
+    var meatKg = Math.round(pots * 2.5 * 100) / 100;
+    var powderLiang = Math.ceil(pots * 16);
+    var powderPkg = Math.floor(powderLiang / 64), powderRem = powderLiang % 64;
+    var powderPkgStr = (powderPkg > 0 ? powderPkg + '包' : '') + (powderPkg > 0 && powderRem ? '+' : '') + (powderRem ? jinLiang(powderRem) : '');
+    var rows = [
+      ['水餃乾碎肉（1袋20kg＝8鍋）', meatKg + 'kg' + (meatKg >= 20 ? '（' + Math.floor(meatKg / 20) + '袋' + (meatKg % 20 ? '+' + Math.round(meatKg % 20 * 100) / 100 + 'kg' : '') + '）' : '')],
+      ['冬粉', Math.ceil(pots * 7 / 5) + '包'],
+      ['水餃粉（1包4斤）', jinLiang(powderLiang) + (powderPkg > 0 ? '（' + powderPkgStr + '）' : '')]
+    ].map(function(r) {
+      return '<div style="padding:4px 0;border-bottom:1px solid var(--border-light)">'
+        + '<div style="font-size:11px;color:var(--ink3);margin-bottom:1px">' + r[0] + '</div>'
+        + '<div style="font-weight:700;font-size:15px;color:var(--green);line-height:1.3">' + r[1] + '</div></div>';
+    }).join('');
+    box.insertAdjacentHTML('beforeend',
+      '<div style="background:var(--paper);border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;min-width:120px;flex:1;max-width:200px">'
+      + '<div style="font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:6px;padding-bottom:4px;border-bottom:2px solid var(--green)">🥟 香椿水餃 ' + pots + '鍋</div>'
+      + rows + '</div>');
+    var emptyEl = document.getElementById('prepcalc-nw-empty');
+    if (emptyEl) emptyEl.style.display = 'none';
+  }
+
   window.openHomePrepCalcModal = function() {
     var originalSrc = window._overviewSource || 'cur';
 
@@ -21983,6 +22015,7 @@ function debugFixNow() {
 
     _prepCalcFill('cur', curSnap);
     _prepCalcFill('nw', nwSnap);
+    _prepCalcAppendDumpling();
 
     window.dlOpenModal('modal-prep-calc');
   };
