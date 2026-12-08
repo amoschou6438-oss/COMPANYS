@@ -22434,5 +22434,93 @@ function debugFixNow() {
   });
 })();
 </script>
+<script>
+// ====== 三角圓：新的一週自動帶入上週「預計剩料」（週一 06:00 起算）======
+// tri_week_v1 = { week: 該週週一, start: 週初實際剩料(盆), bags: 該週三角圓袋數 }
+(function () {
+  var KEY = 'tri_week_v1', ready = false;
+  function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function mondayOf(t) {            // 週一 06:00 前仍算上一週
+    var d = new Date(t - 6 * 3600 * 1000);
+    d.setHours(12,0,0,0);
+    d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    return d;
+  }
+  function read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+  function write(r) { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} }
+  function num(id) { var el = document.getElementById(id); return el ? (parseFloat(el.value) || 0) : 0; }
+  function schedBags(monday) {
+    var keys = [], d = new Date(monday);
+    for (var i = 0; i < 7; i++) { keys.push(ymd(d)); d.setDate(d.getDate() + 1); }
+    return typeof window._getWeekTotals === 'function' ? (window._getWeekTotals(keys).triangle || 0) : 0;
+  }
+  // 與畫面「預計剩料」同一公式
+  function estLeft(start, bags) {
+    var pots = bags > 0 ? Math.ceil(bags / 2.8 - start / 6) : 0;
+    return Math.max(0, Math.round((start + pots * 6 - bags * (6 / 2.8)) * 10) / 10);
+  }
+  function fill(v) {
+    ['nw_inv_tri_left', 'home_inv_tri_left'].forEach(function (id) {
+      var el = document.getElementById(id); if (el) el.value = v;
+    });
+    try { localStorage.setItem('inp_nw_inv_tri_left', String(v)); } catch (e) {}
+  }
+  function check() {
+    var now = mondayOf(Date.now()), week = ymd(now), r = read();
+    if (!r || !r.week) { write({ week: week, start: num('nw_inv_tri_left'), bags: num('cw_q_triangle') }); return; }
+    if (r.week >= week) return;
+    // 逐週結轉（即使好幾週沒開網頁也能接上）
+    var d = new Date(r.week + 'T12:00:00'), left = Number(r.start) || 0, bags = Number(r.bags) || 0;
+    while (ymd(d) < week) {
+      left = estLeft(left, bags);
+      d.setDate(d.getDate() + 7);
+      bags = schedBags(d);
+    }
+    // 清掉上週的「已盤點」紀錄，避免舊盤點值蓋掉新帶入的數字
+    try { localStorage.removeItem('invck_q_tri_left'); } catch (e) {}
+    if (typeof nwInvCkSyncAll === 'function') nwInvCkSyncAll();
+    write({ week: week, start: left, bags: bags });
+    fill(left);
+    if (typeof recalcAll === 'function') recalcAll();
+  }
+  // 記住本週袋數
+  function saveBags() {
+    var r = read();
+    if (ready && r && r.week === ymd(mondayOf(Date.now())) && document.getElementById('cw_q_triangle')) {
+      r.bags = num('cw_q_triangle'); write(r);
+    }
+  }
+  // 使用者輸入／盤點的實際剩料 = 本週起始量
+  function saveStart(v) {
+    if (!ready || isNaN(parseFloat(v))) return;
+    check();
+    var r = read(); r.start = parseFloat(v); write(r);
+  }
+  document.addEventListener('input', function (e) {
+    var id = e.target && e.target.id;
+    if (id === 'nw_inv_tri_left' || id === 'home_inv_tri_left') saveStart(e.target.value);
+  }, true);
+
+  function init() {
+    var origRecalc = window.recalcAll;
+    if (typeof origRecalc === 'function') {
+      window.recalcAll = function () { var x = origRecalc.apply(this, arguments); saveBags(); return x; };
+    }
+    var origDone = window.nwInvCkDone;
+    if (typeof origDone === 'function') {
+      window.nwInvCkDone = function (srcId, nwId) {
+        if (srcId === 'q_tri_left') saveStart((document.getElementById(nwId) || {}).value);
+        return origDone.apply(this, arguments);
+      };
+    }
+    ready = true;
+    check(); saveBags();
+    setInterval(function () { check(); saveBags(); }, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  }
+  function later() { setTimeout(init, 1500); }
+  if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
+})();
+</script>
 </body>
 </html>
