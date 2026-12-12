@@ -9780,7 +9780,7 @@ function recalcOilySeasoning() {
       var wontonFirstDay = (typeof isWontonWeekFirstWorkday === 'function' && isWontonWeekFirstWorkday(dateKey) && typeof getWontonQtyOnDay === 'function' && getWontonQtyOnDay(dateKey) > 0);
       summaryRanked = summaryRanked.map(function(str, i){ return { r: (wontonFirstDay && normalItems[i].prod === 'wonton') ? -2 : (normalItems[i].prod === 'egg_crepe') ? 9999 : (normalItems[i].prod === 'fried_mushr') ? window.schedProdRank('triangle') + 0.3 : window.schedProdRank(normalItems[i].prod), s: str }; }); // 蛋餅皮固定顯示在最後
       var sjyLabel = (typeof getSanJiaoYuanLabel === 'function') ? getSanJiaoYuanLabel(dateKey) : '';
-      if (sjyLabel) summaryRanked.push({ r: window.schedProdRank('triangle') + 0.4, s: redNums(sjyLabel) });
+      if (sjyLabel) summaryRanked.push({ r: window.schedProdRank('triangle') + (normalItems.some(function(it){ return it.prod === 'triangle'; }) ? 0.001 : 0.4), s: redNums(sjyLabel) }); // 當天有三角圓 → 炒三角圓料緊接在三角圓後面
       var zprLabel = (typeof getZongziPrepLabel === 'function') ? getZongziPrepLabel(dateKey, 'zha') : '';
       if (zprLabel) summaryRanked.push({ r: window.schedProdRank('triangle') + 0.42, s: redNums(zprLabel) }); // 炸粽子料：三角圓之後、油飯備料之前
       var zprTail = (typeof getZongziPrepLabel === 'function') ? getZongziPrepLabel(dateKey, 'tail') : '';
@@ -10178,17 +10178,27 @@ function recalcOilySeasoning() {
     if (!el) return;
     // 只顯示餛飩（包）的配方斤兩；餛飩料（鍋）不顯示任何斤兩資料
     var wontonItem = items && items.find(function(it){ return it.prod === 'wonton' && parseFloat(it.qty) > 0; });
-    // 下週第一個工作日有餛飩 → 本週六日不顯示斤兩（改在該工作日顯示）
+    var wontonQty = 0;
+    var isPrepDay = false; // 當天本身無餛飩，但下一個工作日有 → 視為煮餛飩漿的前一天，仍顯示配方供備料
+    // 隔天（含六日）是當週第一個工作日且有餛飩 → 今天（前一天）顯示煮餛飩漿的斤兩
+    var tmrFirstQtyP = (typeof getWontonFirstDayQtyTomorrow === 'function') ? getWontonFirstDayQtyTomorrow(dateKey) : 0;
+    if (tmrFirstQtyP > 0) {
+      wontonQty = tmrFirstQtyP; isPrepDay = true;
+    } else {
+    // 下週第一個工作日有餛飩 → 其他週末日不顯示斤兩
     if (typeof isWeekendBeforeWontonWeekStart === 'function' && isWeekendBeforeWontonWeekStart(dateKey)) { el.innerHTML = ''; return; }
     // 國定假日且前一天是工作日 → 斤兩改在前一天顯示
     if (typeof isHolidayWithWorkdayBefore === 'function' && isHolidayWithWorkdayBefore(dateKey)) { el.innerHTML = ''; return; }
-    var wontonQty = 0;
-    var isPrepDay = false; // 當天本身無餛飩，但下一個工作日有 → 視為煮餛飩漿的前一天，仍顯示配方供備料
-    if (wontonItem) {
+    if (wontonItem && typeof isWontonWeekFirstWorkday === 'function' && isWontonWeekFirstWorkday(dateKey)) {
+      // 當週第一個工作日：煮餛飩漿已在前一天，當天不顯示斤兩（僅在隔天仍有餛飩時顯示隔天備料）
+      var nq1 = (typeof getWontonNextWorkdayQty === 'function') ? getWontonNextWorkdayQty(dateKey) : 0;
+      if (nq1 > 0) { wontonQty = nq1; isPrepDay = true; }
+    } else if (wontonItem) {
       wontonQty = parseFloat(wontonItem.qty) || 0;
     } else {
       var nextQty = (typeof getWontonNextWorkdayQty === 'function') ? getWontonNextWorkdayQty(dateKey) : 0;
       if (nextQty > 0) { wontonQty = nextQty; isPrepDay = true; }
+    }
     }
     if (wontonQty <= 0) { el.innerHTML = ''; return; }
     var h = '<div style="margin-top:12px;background:linear-gradient(135deg,#fdf8ed,#f5ead8);border:1px solid var(--border);border-radius:8px;padding:12px' + (isPrepDay ? ';border-left:3px solid var(--gold)' : '') + '">';
@@ -13283,6 +13293,8 @@ function recalcOilySeasoning() {
 
     // 餛飩配方斤兩面板（依當日數量即時更新）
     renderWontonRecipePanel(dateKey, dayRec.items);
+    // 前一天（含六日）可能顯示本日餛飩的煮漿斤兩 → 一併更新
+    (function(){ var pd = new Date(dateKey + 'T00:00:00'); pd.setDate(pd.getDate() - 1); var pk = fmtDate(pd.getFullYear(), pd.getMonth()+1, pd.getDate()); renderWontonRecipePanel(pk, (schedData[pk] || {}).items || []); })();
     // G腿沾粉/粉漿面板（依當日數量即時更新）
     renderGlegPowderPanel(dateKey, dayRec.items, dayRec.glegPowderLeft);
     // G腿醬備料面板（顯示在G腿第一天的前一天，依當週G腿排程）
@@ -13462,6 +13474,8 @@ function recalcOilySeasoning() {
         if (gingerL) parts.push(gingerL);
         (function(){ var ei = normItems.findIndex(function(it){return it.prod==='egg_crepe';}); if (ei >= 0 && ei < parts.length) { var ep = parts.splice(ei,1)[0]; parts.push(ep); } })();
         (function(){ var tl = (typeof getZongziPrepLabel === 'function') ? getZongziPrepLabel(dk, 'tail') : ''; if (tl) parts.push(tl); })(); // 醃粽子料、備粽子料、調味料放最後
+        parts = window._triFillAfterTriangle(parts, normItems, sjyL); // 炒三角圓料緊接在三角圓後
+        parts = window._wontonSummaryOrder(parts, normItems, dk);     // 煮餛飩漿／切香菜
         (function(){ var sp = (typeof getSpicySauceThawLabel === 'function') ? getSpicySauceThawLabel(dk) : ''; if (sp) parts.push(sp); var sg = (typeof getSesameGingerThawLabel === 'function') ? getSesameGingerThawLabel(dk) : ''; if (sg) parts.push(sg); })(); // G腿辣醬退冰、麻油薑退冰放最後
         if (parts.length > 0) {
           var icon = h.querySelector('.sched-toggle-icon');
@@ -13578,19 +13592,8 @@ function recalcOilySeasoning() {
         // 補湯備料提示（已改為在隔天面板顯示斤兩，summary 不再重複顯示）
         (function(){ var ei = normItems2.findIndex(function(it){return it.prod==='egg_crepe';}); if (ei >= 0 && ei < parts2.length) { var ep = parts2.splice(ei,1)[0]; parts2.push(ep); } })(); // 蛋餅皮文字放最後
         (function(){ var tl2 = (typeof getZongziPrepLabel === 'function') ? getZongziPrepLabel(dateKey, 'tail') : ''; if (tl2) parts2.push(tl2); })(); // 醃粽子料、備粽子料、調味料放最後
-        // 當週第一個工作日且有餛飩 → 餛飩、煮餛飩漿、切香菜 排最前面
-        (function(){
-          try {
-            if (typeof isWontonWeekFirstWorkday === 'function' && isWontonWeekFirstWorkday(dateKey) && getWontonQtyOnDay(dateKey) > 0) {
-              var wi = normItems2.findIndex(function(it){ return it.prod === 'wonton'; });
-              var front = [];
-              if (wi >= 0 && wi < parts2.length) front.push(parts2.splice(wi,1)[0]);
-              var wl = (typeof getWontonSlurryPrepLabel === 'function') ? getWontonSlurryPrepLabel(dateKey) : '';
-              if (wl) front.push(wl);
-              parts2 = front.concat(parts2);
-            }
-          } catch (e) {}
-        })();
+        parts2 = window._triFillAfterTriangle(parts2, normItems2, sjyLabel2); // 炒三角圓料緊接在三角圓後
+        parts2 = window._wontonSummaryOrder(parts2, normItems2, dateKey);      // 煮餛飩漿／切香菜
         (function(){ var sp2 = (typeof getSpicySauceThawLabel === 'function') ? getSpicySauceThawLabel(dateKey) : ''; if (sp2) parts2.push(sp2); var sg2 = (typeof getSesameGingerThawLabel === 'function') ? getSesameGingerThawLabel(dateKey) : ''; if (sg2) parts2.push(sg2); })(); // G腿辣醬退冰、麻油薑退冰放最後
         sum.innerHTML = window.schedJoinItems(parts2, false);
         header.querySelector('.sched-day-header').insertBefore(sum, icon);
@@ -14353,7 +14356,7 @@ function recalcOilySeasoning() {
     var d1 = new Date(dateKey + 'T00:00:00');
     d1.setDate(d1.getDate() + 1);
     var q1 = wq(d1);
-    if (q1 > 0) return q1;
+    if (q1 > 0) return isWontonWeekFirstWorkday(fmtDate(d1.getFullYear(), d1.getMonth()+1, d1.getDate())) ? 0 : q1; // 當週第一個工作日的餛飩：煮漿固定在「前一天（含六日）」，由 getWontonSlurryPrepLabel 處理
     // 隔天沒有 → 沿用原規則：下一個工作日（跳過週六日）
     var d = new Date(dateKey + 'T00:00:00');
     for (var i = 1; i <= 7; i++) {
@@ -14361,20 +14364,60 @@ function recalcOilySeasoning() {
       var wd = d.getDay();
       if (!window._twOff(d)) break;
     }
+    if (isWontonWeekFirstWorkday(fmtDate(d.getFullYear(), d.getMonth()+1, d.getDate()))) return 0; // 同上：不在更早的工作日重複顯示
     return wq(d);
   }
+  // ── 隔天（含六日）是否為「當週第一個工作日」且有餛飩 → 回傳隔天餛飩包數，否則 0 ──
+  function getWontonFirstDayQtyTomorrow(dateKey) {
+    var d = new Date(dateKey + 'T00:00:00');
+    d.setDate(d.getDate() + 1);
+    var k = fmtDate(d.getFullYear(), d.getMonth()+1, d.getDate());
+    if (!isWontonWeekFirstWorkday(k)) return 0;
+    return getWontonQtyOnDay(k);
+  }
+  window.getWontonFirstDayQtyTomorrow = getWontonFirstDayQtyTomorrow;
 
   // ── 煮餛飩漿文字提示（排程摘要用）──
   // 若下一個工作日有餛飩（包）製作 → 回傳「煮餛飩漿 X包」提示，顯示在製作前一天
   function getWontonSlurryPrepLabel(dateKey) {
+    // 隔天（含六日）是「當週第一個工作日」且有餛飩 → 今天（前一天）顯示煮餛飩漿（包數）
+    var tmrFirstQty = getWontonFirstDayQtyTomorrow(dateKey);
+    if (tmrFirstQty > 0) return '🥟 煮餛飩漿（' + tmrFirstQty + '包）';
     // 國定假日且前一天是工作日 → 煮餛飩漿、切香菜改在前一天顯示
     if (isHolidayWithWorkdayBefore(dateKey)) return '';
-    // 當週第一個工作日本身有餛飩 → 煮餛飩漿、切香菜顯示在該天
-    var ownQty = isWontonWeekFirstWorkday(dateKey) ? getWontonQtyOnDay(dateKey) : 0;
-    var wontonQty = ownQty > 0 ? ownQty : getWontonNextWorkdayQty(dateKey);
+    // 當週第一個工作日本身有餛飩 → 當天只顯示切香菜（煮餛飩漿已在前一天）
+    // 若隔天仍有餛飩，則一併提示煮隔天的漿
+    if (isWontonWeekFirstWorkday(dateKey) && getWontonQtyOnDay(dateKey) > 0) {
+      var nextQty = getWontonNextWorkdayQty(dateKey);
+      return nextQty > 0 ? '🥟 煮餛飩漿（' + nextQty + '包）、切香菜' : '🥟 切香菜';
+    }
+    var wontonQty = getWontonNextWorkdayQty(dateKey);
     if (wontonQty <= 0) return '';
     return '🥟 煮餛飩漿（' + wontonQty + '包）、切香菜';
   }
+  // ── 摘要排序：當週第一個工作日 → 餛飩、切香菜排最前；其他日 → 煮餛飩漿接在餛飩之後 ──
+  window._wontonSummaryOrder = function(parts, normItems, dk) {
+    var wl = getWontonSlurryPrepLabel(dk);
+    if (!wl) return parts;
+    var wi = normItems.findIndex(function(it){ return it.prod === 'wonton'; });
+    var firstDay = isWontonWeekFirstWorkday(dk) && getWontonQtyOnDay(dk) > 0;
+    if (firstDay) {
+      var front = [];
+      if (wi >= 0 && wi < parts.length) front.push(parts.splice(wi,1)[0]);
+      front.push(wl);
+      return front.concat(parts);
+    }
+    parts.splice((wi >= 0 && wi < parts.length) ? wi + 1 : parts.length, 0, wl);
+    return parts;
+  };
+  // ── 摘要排序：當天有三角圓且顯示炒三角圓料 → 炒三角圓料緊接在三角圓之後 ──
+  window._triFillAfterTriangle = function(parts, normItems, label) {
+    if (!label) return parts;
+    var ti = normItems.findIndex(function(it){ return it.prod === 'triangle'; });
+    var li = parts.indexOf(label);
+    if (ti >= 0 && li > ti && ti < parts.length) { parts.splice(li,1); parts.splice(ti+1,0,label); }
+    return parts;
+  };
 
   // ── 煮糖水提示（排程摘要用）──
   // 排程有「炒菇」→ 前一個有排程的工作日（週一至週五）加「煮糖水5斤」；
