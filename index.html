@@ -5808,8 +5808,8 @@ function recalcAll() {
 
   // ── 餛飩料冷凍庫存：三週滾動試算 ──
   // 輔助：根據「需補量 / 13」計算鍋數
-  // demand＝下週一需要的包數；available＝扣除該週用量後的剩餘（負數代表該週本身就不夠）
   function calcWontonPots(demand, available) {
+    if (demand <= 0) return 0;
     var rawCook = (demand - available) / 13;
     if (rawCook <= 0) return 0;
     // 最小生產批次為 4 鍋：需求換算鍋數在 4 鍋以內，一律備 4 鍋
@@ -5825,27 +5825,17 @@ function recalcAll() {
   // 直接以目前冷凍庫存量作為「扣除後剩」，供下禮拜用量計算使用。
   var wontonCurDeducted = (typeof isWontonCurDeducted === 'function') && isWontonCurDeducted();
 
-  // 每行「需備幾鍋」＝當週炒、當週用；
-  // 若扣除該週用量後的剩餘不足下週一所需，下週一的量併入該週一起計算
-  var _monList = window._wontonNextMondays || [];
-  function _mon(i, weekTotal) {
-    var m = _monList[i] || { qty: 0, label: '' };
-    var qty = (weekTotal === undefined) ? m.qty : Math.min(m.qty, weekTotal);
-    return { qty: qty, label: m.label };
-  }
-  var wontonMon1 = _mon(0, q.wontonNextW);
-  var wontonMon2 = _mon(1, q.wontonNext2W);
-  var wontonMon3 = _mon(2);
-
+  // 每行「需備幾鍋」= 扣除該週用量後的剩餘，能否支撐下一週
+  // calcWontonPots(下一週用量, 扣除後剩餘)
   var wontonCurUsage    = q.wontonCurW;
   var wontonAfterCur    = wontonCurDeducted ? wontonFrozen : (wontonFrozen - wontonCurUsage);
-  var wontonPotsForCur  = calcWontonPots(wontonMon1.qty, wontonAfterCur);
+  var wontonPotsForCur  = calcWontonPots(q.wontonNextW, wontonAfterCur);
 
   var wontonAfterNext   = wontonAfterCur + wontonPotsForCur * 13 - q.wontonNextW;
-  var wontonPotsForNext = calcWontonPots(wontonMon2.qty, wontonAfterNext);
+  var wontonPotsForNext = calcWontonPots(q.wontonNext2W, wontonAfterNext);
 
   var wontonAfterNext2   = wontonAfterNext + wontonPotsForNext * 13 - q.wontonNext2W;
-  var wontonPotsForNext2 = calcWontonPots(wontonMon3.qty, wontonAfterNext2);
+  var wontonPotsForNext2 = calcWontonPots(q.wontonNext2W, wontonAfterNext2);
 
   // 同步 q_wonton_fill 為本週要備鍋數（讓製作頁面知道）
   (function() {
@@ -5868,13 +5858,10 @@ function recalcAll() {
   const wr = document.getElementById('wonton-stock-result');
   if (wr) {
   
-    function _buildInline(afterStock, pots, mon) {
+    function _buildInline(afterStock, pots) {
       var afterColor = afterStock < 0 ? 'var(--red)' : 'var(--green)';
       var potsColor  = pots > 0 ? 'var(--red)' : 'var(--green)';
-      return '扣除後剩 <strong style="color:'+afterColor+';font-size:13px">' + afterStock + '</strong> 包　需備 <strong style="color:'+potsColor+';font-size:13px">' + pots + '</strong> 鍋'
-        + ((mon && mon.qty > 0 && afterStock < mon.qty)
-            ? '<span style="display:block;color:var(--gold);font-weight:700">含 ' + mon.label + '（一）' + mon.qty + ' 包</span>'
-            : '');
+      return '扣除後剩 <strong style="color:'+afterColor+';font-size:13px">' + afterStock + '</strong> 包　需備 <strong style="color:'+potsColor+';font-size:13px">' + pots + '</strong> 鍋';
     }
 
 
@@ -5885,12 +5872,12 @@ function recalcAll() {
     if (inlineCur) {
       inlineCur.innerHTML = wontonCurDeducted
         ? '<strong style="color:var(--green);font-size:13px">✅ 已扣除本週量</strong>'
-        : _buildInline(wontonAfterCur, wontonPotsForCur, wontonMon1);
+        : _buildInline(wontonAfterCur, wontonPotsForCur);
     }
     var inlineNext = document.getElementById('wonton_next_inline');
-    if (inlineNext) inlineNext.innerHTML = _buildInline(wontonAfterNext, wontonPotsForNext, wontonMon2);
+    if (inlineNext) inlineNext.innerHTML = _buildInline(wontonAfterNext, wontonPotsForNext);
     var inlineNext2 = document.getElementById('wonton_next2_inline');
-    if (inlineNext2) inlineNext2.innerHTML = _buildInline(wontonAfterNext2, wontonPotsForNext2, wontonMon3);
+    if (inlineNext2) inlineNext2.innerHTML = _buildInline(wontonAfterNext2, wontonPotsForNext2);
 
   }
 
@@ -8936,16 +8923,6 @@ function recalcOilySeasoning() {
     if (elNext3) elNext3.value = fillNext3;
     window._wontonCurTotal  = fillCur;
     window._wontonNext3Total = fillNext3;
-
-    // 各列「下一週的週一」餛飩包數（週一做餛飩，料必須在前一週炒好）
-    var base = isNextApplied ? 1 : 0;
-    window._wontonNextMondays = [1, 2, 3].map(function(n) {
-      var now = new Date();
-      var off = (now.getDay() === 0) ? 6 : now.getDay() - 1;
-      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - off + (base + n) * 7);
-      var key = fmtDate(d.getFullYear(), d.getMonth()+1, d.getDate());
-      return { qty: getWontonTotal([key]), label: (d.getMonth()+1) + '/' + d.getDate() };
-    });
   }
 
   // 暴露給外部（recalcAll 會呼叫）
