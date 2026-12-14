@@ -1498,12 +1498,19 @@ body{font-family:'Noto Sans TC',sans-serif;color:var(--ink);
 .hex-hint{font-size:clamp(10px,2.8vw,13px);font-weight:700;color:#8f7220;letter-spacing:1px;white-space:nowrap}
 #home-screen.hex-folded .hex-blade{opacity:0;visibility:hidden;pointer-events:none}
 #home-screen.hex-opening .hex-blade{animation:dlPaste .45s cubic-bezier(.3,.7,.3,1) both;animation-delay:calc(var(--n) * .15s)}
-#home-screen.hex-closing .hex-blade{pointer-events:none;animation:dlPeel .3s ease-in both;animation-delay:calc((8 - var(--n)) * .1s)}
+#home-screen.hex-closing{overflow:hidden}
+#home-screen.hex-closing .hex-blade{pointer-events:none;will-change:transform,opacity;animation:dlGather 2.5s both}
 .hb1{--n:0}.hb2{--n:1}.hb3{--n:2}.hb4{--n:3}.hb5{--n:4}.hb6{--n:5}.hb7{--n:6}.hb8{--n:7}.hb0{--n:8}
 @keyframes dlCenterOpen{0%{transform:scale(0)}75%{transform:scale(1.08)}100%{transform:scale(1)}}
 @keyframes dlLogoOpen{from{opacity:0;transform:translate(-50%,-50%) scale(.2)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes dlPaste{0%{opacity:0;transform:scale(1.7)}30%{opacity:1}70%{opacity:1;transform:scale(.95)}100%{opacity:1;transform:scale(1)}}
-@keyframes dlPeel{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+/* 收合：先向外擴張一點 → 旋轉並向中心集中、淡出 */
+@keyframes dlGather{
+  0%{opacity:1;transform:rotate(0deg) scale(1);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+  24%{opacity:1;transform:rotate(-10deg) scale(1.16);animation-timing-function:cubic-bezier(.55,.05,.8,.45)}
+  80%{opacity:.7}
+  100%{opacity:0;transform:rotate(220deg) scale(.03)}
+}
 
 /* ---------- 頁首：黑 → 金切面橫幅 ---------- */
 #app-shell{min-height:100vh;background:linear-gradient(180deg,var(--fs) 0,rgba(255,255,255,0) 520px)}
@@ -1756,7 +1763,7 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
     foldTimer = setTimeout(function(){
       home.classList.remove('hex-opening', 'hex-closing');
       home.classList.toggle('hex-folded', !open);
-    }, open ? 1700 : 1150);
+    }, open ? 1700 : 2580);
   }
   center.addEventListener('click', function(){ finish(); setOpen(!opened, true); });
   center.addEventListener('keydown', function(e){
