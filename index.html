@@ -1497,8 +1497,10 @@ body{font-family:'Noto Sans TC',sans-serif;color:var(--ink);
 @keyframes dlBlockBump{0%{transform:scale(1)}35%{transform:scale(1.035,.97)}100%{transform:scale(1)}}
 #dl-pals{position:fixed;left:0;top:0;width:100%;height:100%;z-index:500;pointer-events:none;overflow:hidden}
 .dl-pal{position:absolute;left:0;top:0;transform-origin:50% 100%;will-change:transform;visibility:hidden}
-.dl-pal img{display:block;width:100%;height:100%;-webkit-user-drag:none;user-select:none;filter:drop-shadow(0 3px 3px rgba(60,40,0,.22))}
-@media (prefers-reduced-motion:reduce){#dl-pals{display:none}}
+.dl-sh{position:absolute;left:0;top:0;height:9px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(70,45,0,.30),rgba(70,45,0,0) 70%);visibility:hidden;will-change:transform}
+.dl-rope{position:absolute;height:3px;border-radius:2px;background:linear-gradient(#a9743a,#7d4f22);visibility:hidden;z-index:1;transform-origin:0 50%;box-shadow:0 1px 1px rgba(60,40,0,.25)}
+.dl-pal{filter:drop-shadow(0 3px 3px rgba(60,40,0,.22))}
+.dl-pal img{position:absolute;left:0;top:0;display:block;width:100%;height:100%;-webkit-user-drag:none;user-select:none}
 /* ---------- 點中間白色：外圍九個區塊依序展開／收合 ---------- */
 .hex-center{pointer-events:auto;cursor:pointer;transform-origin:50% 51.55%;-webkit-tap-highlight-color:transparent}
 .hex-center:hover,.hex-center:focus-visible{background:#fffbea;outline:none}
@@ -1767,6 +1769,7 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
     lili :{sc:.42, sp:44, st:52},
     fefe :{sc:.42, sp:52, st:36}
   };
+  var LEG = {dede:.74, rrr_o:.7, rrr_g:.7, rrr_y:.7, lili:.72, fefe:.8};   // 由這個高度往下切成左右兩條腿
   var home = null, layer = null, center = null, inner = null, stage = null;
   var pals = [], mode = 'idle', raf = 0, last = 0;
   var push = {t:0, T:3.6, tx0:0, left0:0, done:null, base:0};
@@ -1777,11 +1780,15 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
     if (pals.length) return;
     ORDER.forEach(function(id, i){
       var d = SPRITES[id], el = document.createElement('div'), im = new Image();
-      el.className = 'dl-pal'; im.src = d.src; im.alt = ''; im.draggable = false; el.appendChild(im);
+      el.className = 'dl-pal';
+      var cut = (LEG[id]||.72)*100, imgs = [['inset(0 0 '+(100-cut)+'% 0)'], ['inset('+cut+'% 50% 0 0)'], ['inset('+cut+'% 0 0 50%)']].map(function(c){
+        var q = new Image(); q.src = d.src; q.alt = ''; q.draggable = false; q.style.clipPath = c[0]; q.style.webkitClipPath = c[0]; el.appendChild(q); return q; });
+      var sh = document.createElement('div'); sh.className = 'dl-sh'; layer.appendChild(sh);
       layer.appendChild(el);
-      pals.push({id:id, el:el, w:0, h:0, x:0, y:0, tx:0, ty:0, ph:Math.random()*6, wait:0, lean:0, moving:false, seed:Math.random()*10, i:i, sp:CFG[id].sp, st:CFG[id].st});
+      pals.push({id:id, el:el, legL:imgs[1], legR:imgs[2], sh:sh, face:1, jt:0, w:0, h:0, x:0, y:0, tx:0, ty:0, ph:Math.random()*6, wait:0, lean:0, moving:false, seed:Math.random()*10, i:i, sp:CFG[id].sp, st:CFG[id].st});
     });
   }
+  var rope = null;
   function measure(){
     var vw = window.innerWidth, vh = window.innerHeight;
     var sr = stage.getBoundingClientRect();
@@ -1789,41 +1796,72 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
     EX = {l:sr.left+sr.width*.1, r:sr.right-sr.width*.1, t:sr.top+sr.height*.1, b:sr.bottom-sr.height*.1};
     pals.forEach(function(p){
       var d = SPRITES[p.id], sc = CFG[p.id].sc*K;
-      p.w = d.w*sc; p.h = d.h*sc; p.el.style.width = p.w+'px'; p.el.style.height = p.h+'px';
+      p.w = d.w*sc; p.h = d.h*sc; p.el.style.width = p.w+'px'; p.el.style.height = p.h+'px'; p.sh.style.width = (p.w*.85)+'px';
     });
     return {vw:vw, vh:vh, sr:sr};
   }
   function ease(u){ return .5 - .5*Math.cos(Math.PI*u); }
 
   /* ---------- 推白色區塊 ---------- */
-  function setBlock(tx){ var v = tx+'px 0'; center.style.translate = v; inner.style.translate = v; }
+  function setBlock(tx, jy){ var v = tx+'px '+(jy||0)+'px'; center.style.translate = v; inner.style.translate = v; }
   function clearBlock(){ center.style.translate = ''; inner.style.translate = ''; }
-  function layoutTrain(blockLeft, dist, t){
-    var gap = 3*K, x = blockLeft - 3*K;                                   // 最前面的 FeFe 貼著白色區塊左緣
-    for (var n = pals.length-1; n >= 0; n--){
-      var p = pals[n], cx = x - p.w/2;
-      var ph = dist/p.st*Math.PI + p.seed;
-      var hop = Math.abs(Math.sin(ph))*5*K;
-      var lean = 6 + Math.sin(ph)*2.5;                                    // 用力往右頂
-      p.x = cx; p.y = push.base + (n%2?2:-2)*K; p.ph = ph;
-      place(p, hop, lean, 1);
-      x -= p.w + gap;
-    }
+  function edgeX(y){                                                      // 白色區塊左緣（%，依多邊形頂點內插）
+    var P = [[26.53,37.98],[40.23,24.95],[59.23,23.65],[74.63,34.67],[79.24,52.87]];
+    if (y <= P[0][0]) return P[0][1]; if (y >= P[4][0]) return P[4][1];
+    for (var k = 0; k < 4; k++) if (y <= P[k+1][0]) return P[k][1] + (P[k+1][1]-P[k][1])*(y-P[k][0])/(P[k+1][0]-P[k][0]);
   }
-  function place(p, hop, rot, sy){
-    p.el.style.visibility = 'visible';
-    p.el.style.zIndex = Math.round(p.y);
-    p.el.style.transform = 'translate3d('+(p.x-p.w/2).toFixed(1)+'px,'+(p.y-p.h-hop).toFixed(1)+'px,0) rotate('+rot.toFixed(2)+'deg) scale(1,'+sy.toFixed(3)+')';
+  function layoutTrain(blockLeft, blockRight, dist){
+    var gap = 3*K, n, p, ph, x;
+    // 後面推：LiLi 在上、FeFe 在下，各自貼著白色區塊左側外緣
+    [[4,.50],[5,.77]].forEach(function(c){
+      var i = c[0]; p = pals[i]; ph = dist/p.st*Math.PI + p.seed + (i===4?0:1.6);
+      var feet = push.stTop + push.sh*c[1], mid = (feet - p.h*.45 - push.stTop)/push.sh*100;
+      p.y = feet; p.ph = ph;
+      p.x = blockLeft + (edgeX(mid) - 23.65)/100*push.sw - 3*K - p.w/2;
+      var g = gait(p, ph, 1.15, 7); p.face = 1; place(p, g.hop, g.rot, g.sy, g.sx, g.dx, g.gt);   // 用力往右頂
+    });
+    // 前面拉：DeDe 最靠前拉繩，R.R.R 在他前方帶頭
+    x = blockRight + 12*K;
+    [0,1,2,3].forEach(function(i){
+      p = pals[i]; ph = dist/p.st*Math.PI + p.seed;
+      p.x = x + p.w/2; p.y = push.base + (i%2?2:-2)*K; p.ph = ph;
+      var g = gait(p, ph, 1.15, 10); p.face = 1; place(p, g.hop, g.rot, g.sy, g.sx, g.dx, g.gt);   // 身體前傾使勁拉
+      x += p.w + gap;
+    });
+    var lead = pals[3], ry = push.base - 22*K;
+    rope.style.visibility = 'visible'; rope.style.left = (blockRight-6)+'px'; rope.style.top = ry+'px';
+    rope.style.width = Math.max(0, lead.x - (blockRight-6))+'px';
+  }
+  // 步伐：落地時壓扁、騰空時拉長，身體左右搖擺，腳步感更明顯
+  function gait(p, ph, amp, lean){
+    var s = Math.abs(Math.sin(ph)), air = s, land = Math.pow(1-s, 3);
+    return {hop:s*3.5*K*amp, rot:lean + Math.sin(ph)*5*amp, sy:1 - .04*land + .02*air*amp, sx:1 + .03*land - .01*air*amp, dx:Math.sin(ph)*2*K*amp, gt:ph};
+  }
+  function place(p, hop, rot, sy, sx, dx, gt){
+    sx = sx || 1; dx = dx || 0;
+    p.el.style.visibility = 'visible'; p.sh.style.visibility = 'visible';
+    var z = Math.round(p.y); p.el.style.zIndex = z; p.sh.style.zIndex = z-1;
+    p.el.style.transform = 'translate3d('+(p.x+dx-p.w/2).toFixed(1)+'px,'+(p.y-p.h-hop).toFixed(1)+'px,0) rotate('+rot.toFixed(2)+'deg) scale('+(sx*p.face).toFixed(3)+','+sy.toFixed(3)+')';
+    if (gt == null) { p.legL.style.transform = ''; p.legR.style.transform = ''; }
+    else {                                                                 // 左右腳交替抬起、踏下：兩條腿輪流邁步
+      var s = Math.sin(gt), lift = p.h*.085, a = Math.max(0, s), b = Math.max(0, -s);
+      p.legL.style.transform = 'translateY('+(-a*lift).toFixed(1)+'px) rotate('+(a*-3).toFixed(1)+'deg)';
+      p.legR.style.transform = 'translateY('+(-b*lift).toFixed(1)+'px) rotate('+(b*3).toFixed(1)+'deg)';
+    }
+    var k = Math.max(.55, 1 - hop/(40*K));
+    p.sh.style.opacity = k;
+    p.sh.style.transform = 'translate3d('+(p.x-p.w*.425).toFixed(1)+'px,'+(p.y-4).toFixed(1)+'px,0) scale('+k.toFixed(3)+',1)';
   }
 
   function arm(){
     home = document.getElementById('home-screen'); layer = document.getElementById('dl-pals');
     if (!home || !layer) return false;
-    reduce = mq(); if (reduce) return false;
+    try { if (!(window.CSS && CSS.supports && CSS.supports('translate','1px'))) return false; } catch(e){ return false; }
     center = home.querySelector('.hex-center'); inner = home.querySelector('.hex-center-in'); stage = home.querySelector('.hex-stage');
     if (!center || !inner || !stage) return false;
-    build(); stop(); home.classList.remove('dl-bump');
-    pals.forEach(function(p){ p.el.style.visibility = 'hidden'; });
+    build(); if (!rope) { rope = document.createElement('div'); rope.className = 'dl-rope'; layer.appendChild(rope); }
+    stop(); rope.style.visibility = 'hidden'; home.classList.remove('dl-bump');
+    pals.forEach(function(p){ p.el.style.visibility = 'hidden'; p.sh.style.visibility = 'hidden'; });
     mode = 'armed';
     return true;
   }
@@ -1832,13 +1870,14 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
     if (mode !== 'armed') { if (done) done(); return; }
     var m = measure(), sr = m.sr;
     var leftExtreme = sr.left + sr.width*.2365, rightExtreme = sr.left + sr.width*.7735;
-    push.tx0 = -(rightExtreme + 16);                                       // 白色區塊整個在畫面左外
-    push.left0 = leftExtreme;
+    var front = 12*K; pals.slice(0,4).forEach(function(q){ front += q.w + 3*K; });
+    push.tx0 = -(rightExtreme + front + 16);                               // 整隊（含前面拉的角色）都在畫面左外
+    push.left0 = leftExtreme; push.right0 = rightExtreme; push.sw = sr.width; push.sh = sr.height; push.stTop = sr.top;
     push.base = sr.top + sr.height*.665;                                   // 角色腳底線（白色區塊偏下的位置）
     var D = -push.tx0;
     push.T = Math.max(2.8, Math.min(4.6, D/190)); push.t = 0; push.done = done;
     setBlock(push.tx0);
-    layoutTrain(push.left0 + push.tx0, 0, 0);
+    layoutTrain(push.left0 + push.tx0, push.right0 + push.tx0, 0);
     mode = 'push'; last = 0; kick();
   }
 
@@ -1846,6 +1885,7 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
     clearBlock(); home.classList.remove('dl-push');
     void home.offsetWidth; home.classList.add('dl-bump');
     setTimeout(function(){ home.classList.remove('dl-bump'); }, 600);
+    if (rope) rope.style.visibility = 'hidden';
     startWander(); if (cb) cb();
   }
 
@@ -1874,7 +1914,7 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
     for (var k = 0; k < 14 && blocked(p); k++) {                           // 停留點避開中央白色區塊與功能選單
       p.tx = b.x0 + Math.random()*(b.x1-b.x0); p.ty = b.y0 + (b.y1-b.y0)*(.1 + Math.random()*.9);
     }
-    p.speed = p.sp*K*(.8+Math.random()*.4);
+    p.speed = p.sp*K*1.5*(.8+Math.random()*.4);
   }
 
   function blocked(p){
@@ -1892,33 +1932,42 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
       push.t += dt;
       var u = Math.min(1, push.t/push.T), p0 = ease(u);
       var tx = push.tx0*(1-p0);
-      setBlock(tx);
-      layoutTrain(push.left0 + tx, (-push.tx0)*p0, push.t);
+      setBlock(tx, Math.sin((-push.tx0)*p0/34*Math.PI)*1.6*K);
+      layoutTrain(push.left0 + tx, push.right0 + tx, (-push.tx0)*p0);
       if (u >= 1) { var cb = push.done; push.done = null; endPush(cb); }
     } else if (mode === 'wander') {
       var m = {vw:window.innerWidth, vh:window.innerHeight};
       var now = ts/1000;
       pals.forEach(function(p){
         var dx = p.tx-p.x, dy = p.ty-p.y, dist = Math.sqrt(dx*dx+dy*dy);
-        var hop = 0, rot = 0, sy = 1;
-        if (p.wait > 0) {                                                  // 停下來：呼吸、微微晃動
+        var hop = 0, rot = 0, sy = 1, sx = 1, dxo = 0;
+        if (p.jt > 0) {                                                    // 原地小跳
+          p.jt -= dt; var jp = 1 - Math.max(0,p.jt)/.55;
+          hop = Math.sin(Math.PI*jp)*16*K; sy = 1 + Math.sin(Math.PI*jp)*.07; sx = 1 - Math.sin(Math.PI*jp)*.04;
+          rot = Math.sin(Math.PI*jp*2)*5;
+        } else if (p.wait > 0) {                                           // 停下來：呼吸、左右張望、偶爾跳一下
           p.wait -= dt; p.moving = false;
-          sy = 1 + Math.sin(now*2.2+p.seed)*.018; rot = Math.sin(now*1.3+p.seed)*1.6;
+          sy = 1 + Math.sin(now*2.4+p.seed)*.025; sx = 1 - Math.sin(now*2.4+p.seed)*.012;
+          rot = Math.sin(now*1.5+p.seed)*3;
+          if (Math.random() < dt*.45) p.jt = .55;
+          if (Math.random() < dt*.3) p.face = -p.face;
           p.lean += (0-p.lean)*Math.min(1,dt*6);
           if (p.wait <= 0) pick(p, m);
         } else if (dist < 3) {
-          p.wait = .8 + Math.random()*2.6; p.moving = false;
+          p.wait = .6 + Math.random()*2; p.moving = false;
         } else {
           p.moving = true;
           var step = Math.min(dist, p.speed*dt);
           p.x += dx/dist*step; p.y += dy/dist*step;
           p.ph += step/p.st*Math.PI;
-          hop = Math.abs(Math.sin(p.ph))*5*K;
-          var want = Math.max(-1, Math.min(1, dx/Math.max(40, dist)))*5;     // 朝行進方向微傾
+          if (Math.abs(dx) > 14) p.face = dx < 0 ? -1 : 1;                  // 往哪邊走就面向哪邊
+          var g = gait(p, p.ph, 1, 0);
+          hop = g.hop; sy = g.sy; sx = g.sx; dxo = g.dx*p.face; rot = g.rot;
+          var want = Math.max(-1, Math.min(1, dx/Math.max(40, dist)))*6;     // 朝行進方向微傾
           p.lean += (want-p.lean)*Math.min(1,dt*8);
-          rot = p.lean + Math.sin(p.ph)*3;
+          rot += p.lean;
         }
-        place(p, hop, rot, sy);
+        place(p, hop, rot, sy, sx, dxo, p.moving && p.jt <= 0 ? p.ph : null);
       });
     }
     if (mode === 'push' || mode === 'wander') kick();
@@ -1928,7 +1977,7 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
     if (!home || !layer) return;
     if (mode === 'push') {
       var cb = push.done; push.done = null;
-      clearBlock(); home.classList.remove('dl-push');
+      clearBlock(); home.classList.remove('dl-push'); if (rope) rope.style.visibility = 'hidden';
       startWander(); if (cb) cb(); kick();
     } else if (mode === 'armed') {
       mode = 'idle';
