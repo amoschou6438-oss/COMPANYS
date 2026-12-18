@@ -22984,7 +22984,7 @@ function debugFixNow() {
       el.style.opacity = '1';
       return;
     }
-    el.textContent = '已儲存';
+    el.textContent = '已儲存'; el.style.display = 'none';
     var timer = null;
     try {
       var orig = Storage.prototype.setItem;
@@ -22992,15 +22992,14 @@ function debugFixNow() {
         try {
           orig.call(this, k, v);
         } catch (e) {
-          el.textContent = '⚠ 儲存失敗，請先備份';
+          el.style.display = ''; el.textContent = '⚠ 儲存失敗，請先備份';
           el.style.background = 'rgba(160,30,20,.92)';
           el.style.color = '#fff';
           el.style.opacity = '1';
           throw e;
         }
         if (k !== '__test__') {
-          el.textContent = '已儲存 ' + new Date().toLocaleTimeString('zh-TW', { hour12: false });
-          el.style.opacity = '1';
+          el.style.display = 'none';   // 不再顯示「已儲存」
           clearTimeout(timer);
           timer = setTimeout(function() { el.style.opacity = '.55'; }, 2500);
         }
