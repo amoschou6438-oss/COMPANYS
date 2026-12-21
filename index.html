@@ -3613,13 +3613,14 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
       <div class="result-item"><div class="label">番茄糊</div><div class="value">6 罐</div></div>
       <div class="result-item"><div class="label">番茄醬</div><div class="value">1 罐</div></div>
       <div class="result-item"><div class="label">番茄</div><div class="value">6 斤（2鍋12斤）</div></div>
-      <div class="result-item"><div class="label">水</div><div class="value">49 kg</div></div>
+      <div class="result-item"><div class="label">水</div><div class="value">30 kg</div></div>
       <div class="result-item"><div class="label">中筋麵粉</div><div class="value">2 斤</div></div>
+      <div class="result-item"><div class="label">拌麵粉水</div><div class="value">10 kg</div></div>
       <div class="result-item"><div class="label">橄欖油</div><div class="value">1 罐</div></div>
       <div class="result-item"><div class="label">紅辣椒粉</div><div class="value">600 g</div></div>
       <div class="result-item"><div class="label">味琳</div><div class="value">1 罐</div></div>
       <div class="result-item"><div class="label">檸檬汁</div><div class="value">半罐</div></div>
-      <div class="result-item"><div class="label">沖罐水</div><div class="value">3 kg</div></div>
+      <div class="result-item"><div class="label">沖罐水</div><div class="value">12 kg（1罐2 kg）</div></div>
       <div class="result-item"><div class="label">西洋芹</div><div class="value">1 把</div></div>
       <div class="result-item"><div class="label">迷迭香</div><div class="value">1 把</div></div>
       <div class="result-item"><div class="label">小茴香</div><div class="value">1 把</div></div>
@@ -12009,18 +12010,19 @@ function recalcOilySeasoning() {
     if (!it) { el.innerHTML = ''; return; }
     var pots = parseFloat(it.qty) || 0;
     if (pots <= 0) { el.innerHTML = ''; return; }
-    // 1鍋量：番茄糊6罐、番茄醬1罐、番茄6斤（2鍋12斤）西洋芹一把、中筋麵粉2斤、橄欖油1罐、紅辣椒粉600g、迷迭香1把、小茴香1把、俄力岡1把、義大利香料2把、月桂葉1大把、沖罐子水3kg、水49kg、味琳1罐、檸檬汁半罐
+    // 1鍋量：番茄糊6罐、番茄醬1罐、番茄6斤（2鍋12斤）西洋芹一把、中筋麵粉2斤、橄欖油1罐、紅辣椒粉600g、迷迭香1把、小茴香1把、俄力岡1把、義大利香料2把、月桂葉1大把、沖罐子水12kg（1罐2kg）、水30kg、拌麵粉水10kg、味琳1罐、檸檬汁半罐
     var RS = [
       { name:'番茄糊', val:'6', unit:'罐' },
       { name:'番茄醬', val:'1', unit:'罐' },
       { name:'番茄', val:'6', unit:'斤（2鍋12斤）' },
-      { name:'水', val:'49', unit:'kg' },
+      { name:'水', val:'30', unit:'kg' },
       { name:'中筋麵粉', val:'2', unit:'斤' },
+      { name:'拌麵粉水', val:'10', unit:'kg' },
       { name:'橄欖油', val:'1', unit:'罐' },
       { name:'紅辣椒粉', val:'600', unit:'g' },
       { name:'味琳', val:'1', unit:'罐' },
       { name:'檸檬汁', val:'半罐', unit:'' },
-      { name:'沖罐水', val:'3', unit:'kg' },
+      { name:'沖罐水', val:'12', unit:'kg（1罐2 kg）' },
       { name:'西洋芹', val:'1', unit:'把' },
       { name:'迷迭香', val:'1', unit:'把' },
       { name:'小茴香', val:'1', unit:'把' },
