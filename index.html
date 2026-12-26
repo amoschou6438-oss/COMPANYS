@@ -15073,20 +15073,34 @@ function recalcOilySeasoning() {
     return parts.join('、');
   }
 
-  // ── 麻油薑退冰（燴飯醬／麻油猴菇 前一個工作日，放排程最後）──
+  // ── 麻油薑／薑片退冰（放排程最後，工作日計算，跳過週六日／國定假日）──
+  // 燴飯醬：前 1 個工作日 → 麻油薑退冰
+  // 麻油猴菇：前 1 個工作日 → 麻油薑退冰、薑片退冰
+  // 猴菇荷葉油飯：前 2 個工作日 → 麻油薑退冰、薑片退冰
   function getSesameGingerThawLabel(dateKey) {
     schLoad();
     var d = new Date(dateKey + 'T00:00:00');
     if (window._twOff(d)) return '';
-    do { d.setDate(d.getDate() + 1); } while (window._twOff(d));
-    var k = fmtDate(d.getFullYear(), d.getMonth()+1, d.getDate());
-    var r = schedData[k], q = 0;
-    if (r && r.items) r.items.forEach(function(it){ if ((it.prod === 'rice_sauce' || it.prod === 'sesame_monkey')) q += parseFloat((it.actualQty != null) ? it.actualQty : it.qty) || 0; });
-    if (!(q > 0)) return '';
-    // 若當天已因補湯顯示「麻油薑退冰」就不重複
-    var g = (typeof getGingerPrepLabel === 'function') ? getGingerPrepLabel(dateKey) : '';
-    if (g.indexOf('麻油薑退冰') >= 0) return '';
-    return '🫚 麻油薑退冰';
+    function nextWorkKey() {
+      do { d.setDate(d.getDate() + 1); } while (window._twOff(d));
+      return fmtDate(d.getFullYear(), d.getMonth()+1, d.getDate());
+    }
+    function has(dk, prod) {
+      var r = schedData[dk], q = 0;
+      if (r && r.items) r.items.forEach(function(it){ if (it.prod === prod) q += parseFloat((it.actualQty != null) ? it.actualQty : it.qty) || 0; });
+      return q > 0;
+    }
+    var k1 = nextWorkKey(), k2 = nextWorkKey();
+    var forMonkeyRice = has(k2, 'monkey_rice');
+    var forSesameMonkey = has(k1, 'sesame_monkey');
+    var parts = [];
+    if (forMonkeyRice || forSesameMonkey || has(k1, 'rice_sauce')) {
+      // 若當天已因補湯顯示「麻油薑退冰」就不重複
+      var g = (typeof getGingerPrepLabel === 'function') ? getGingerPrepLabel(dateKey) : '';
+      if (g.indexOf('麻油薑退冰') < 0) parts.push('🫚 麻油薑退冰');
+    }
+    if (forMonkeyRice || forSesameMonkey) parts.push('🫚 薑片退冰');
+    return parts.join('、');
   }
 
   // ── 辣醬退冰提示（排程摘要用）──
