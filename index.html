@@ -2189,7 +2189,7 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
 
       <div class="input-block" style="--label-w:9.5em">
         <div class="input-block-title">🔺 三角圓庫存</div>
-        <div class="irow"><label>實際剩料（盆）</label><div class="ifield"><input type="number" inputmode="decimal" id="home_inv_tri_left" min="0" oninput="window.homeSyncStock('home_inv_tri_left','nw_inv_tri_left')"><span class="unit">盆</span></div><span class="home-est">預計剩料 <b id="home_est_tri">—</b> 盆</span></div>
+        <div class="irow"><label>上週實際剩料（盆）</label><div class="ifield"><input type="number" inputmode="decimal" id="home_inv_tri_left" min="0" oninput="window.homeSyncStock('home_inv_tri_left','nw_inv_tri_left')"><span class="unit">盆</span></div><span class="home-est">本週預計剩料 <b id="home_est_tri">—</b> 盆</span></div>
       </div>
 
       <div class="input-block" style="--label-w:9.5em">
@@ -2462,8 +2462,8 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
 
       <div class="input-block" style="--label-w:9.5em">
         <div class="input-block-title">🔺 三角圓庫存</div>
-        <div class="irow" style="flex-wrap:wrap;row-gap:4px"><label>實際剩料（盆）</label><div class="ifield"><input type="number" inputmode="decimal" id="nw_inv_tri_left" value="0" min="0" oninput="this._nwManualEdit=true;invCkClear('q_tri_left');saveNwInputs();nwRecalcDebounced()"><span class="unit">盆</span>
-            <span style="font-size:13px;color:var(--ink3);margin-left:6px;white-space:nowrap">預計剩料 <span id="tri_est_left_display" style="font-size:14px;font-weight:700;color:var(--green)">—</span> 盆</span></div><button class="invck-btn" id="nw_invck-btn-q_tri_left" onclick="nwInvCkDone('q_tri_left','nw_inv_tri_left')">尚未盤點</button><span class="invck-status" id="nw_invck-status-q_tri_left"></span></div>
+        <div class="irow" style="flex-wrap:wrap;row-gap:4px"><label>上週實際剩料（盆）</label><div class="ifield"><input type="number" inputmode="decimal" id="nw_inv_tri_left" value="0" min="0" oninput="this._nwManualEdit=true;invCkClear('q_tri_left');saveNwInputs();nwRecalcDebounced()"><span class="unit">盆</span>
+            <span style="font-size:13px;color:var(--ink3);margin-left:6px;white-space:nowrap">本週預計剩料 <span id="tri_est_left_display" style="font-size:14px;font-weight:700;color:var(--green)">—</span> 盆</span></div><button class="invck-btn" id="nw_invck-btn-q_tri_left" onclick="nwInvCkDone('q_tri_left','nw_inv_tri_left')">尚未盤點</button><span class="invck-status" id="nw_invck-status-q_tri_left"></span></div>
         <div class="irow"><label>先炒數量（鍋）</label><div class="ifield"><input type="number" inputmode="decimal" id="nw_inv_tri_fry" value="0" min="0" oninput="this._nwManualEdit=true;saveNwInputs();nwRecalcDebounced()"><span class="unit">鍋</span></div></div>
         <div style="font-size:10px;color:var(--ink3);padding:2px 0 6px 0">=1 代表帶入週的上個禮拜最後工作天有先炒三角圓料</div>
         <div class="irow"><label>下禮拜先備（鍋）</label><div class="ifield"><input type="number" inputmode="decimal" id="nw_inv_tri_next" value="0" min="0" oninput="this._nwManualEdit=true;saveNwInputs();nwRecalcDebounced()"><span class="unit">鍋</span></div></div>
@@ -4455,6 +4455,17 @@ function getTriLeftForCalc() {
   return fieldEl ? (parseFloat(fieldEl.value) || 0) : 0;
 }
 
+// ====== 三角圓「本週預計剩料」：下週備料一律以此值計算 ======
+// 本週預計剩料 = 上週實際剩料 + 本週需炒鍋數 × 6 − 本週袋數 × (6/2.8)
+function triEstAfter(start, bags) {
+  var pots = bags > 0 ? Math.ceil(bags / 2.8 - start / 6) : 0;
+  return Math.max(0, Math.round((start + pots * 6 - bags * (6 / 2.8)) * 10) / 10);
+}
+function getTriThisWeekEst() {
+  var el = document.getElementById('cw_q_triangle') || document.getElementById('q_triangle');
+  return triEstAfter(getTriLeftForCalc(), el ? (parseFloat(el.value) || 0) : 0);
+}
+
 // ====== WONTON RECIPE ======
 const wontonData = [
   { name: '水', base: 1813, unit: '兩' },
@@ -6284,7 +6295,7 @@ function recalcAll() {
   var _triFryForCalc  = q.triFry;
   if (window._overviewSource === 'nw') {
     // 依「實際剩料」盤點狀態取值：已盤點→使用者輸入的實際值；尚未盤點→系統試算的預計剩料值
-    _triLeftForCalc = getTriLeftForCalc();
+    _triLeftForCalc = getTriThisWeekEst(); // 下週：以本週預計剩料計算
     var _nwTriFryEl  = document.getElementById('nw_inv_tri_fry');
     if (_nwTriFryEl)  _triFryForCalc  = parseFloat(_nwTriFryEl.value)  || 0;
   }
@@ -6292,10 +6303,8 @@ function recalcAll() {
   const triCookPots = Math.max(0, triCookPotsBase - _triFryForCalc);
   // 需炒幾盆 = 需炒數量（鍋）的數值（即鍋數）
   const triCookBasins = triCookPots;
-  // 預計剩料（盆）= 實際剩料 + 基礎鍋數 × 6 − 這週袋數 × (6/2.8)
-  // 基礎鍋數（triCookPotsBase）已包含先炒，不需再加 q.triFry
-  // 含小數時四捨五入到小數點一位
-  const triEstLeft = Math.round((_triLeftForCalc + triCookPotsBase * 6 - q.triangle * (6 / 2.8)) * 10) / 10;
+  // 畫面的「本週預計剩料」：不論本週／下週模式都顯示本週的值
+  const triEstLeft = getTriThisWeekEst();
   (function() {
     var el = document.getElementById('tri_est_left_display');
     if (!el) return;
@@ -8246,7 +8255,7 @@ function buildDryGoodsSummaryText(totals, prefix) {
   var triFryEl    = document.getElementById(p2 === 'nw' ? 'nw_inv_tri_fry'   : 'q_tri_fry');
   var triNextEl   = document.getElementById(p2 === 'nw' ? 'nw_inv_tri_next'  : 'q_tri_next');
   // 依「實際剩料」盤點狀態取值：已盤點→實際輸入值；尚未盤點→預計剩料值（僅 nw 模式有此庫存追蹤）
-  var triLeft  = (p2 === 'nw' && typeof getTriLeftForCalc === 'function') ? getTriLeftForCalc() : 0;
+  var triLeft  = (p2 === 'nw') ? getTriThisWeekEst() : 0;
   var triFry   = triFryEl   ? (parseFloat(triFryEl.value)   || 0) : 0;
   var triNext  = triNextEl  ? (parseFloat(triNextEl.value)  || 0) : 0;
   var triBase  = triangle > 0 ? Math.ceil(triangle / 2.8 - triLeft / 6) : 0;
@@ -8517,7 +8526,7 @@ function nwCalcTriangle() {
   function gv(id) { var el = document.getElementById(id); return el ? (parseFloat(el.value) || 0) : 0; }
   var triangle = gv('nw_q_triangle');
   // 依「實際剩料」盤點狀態取值：已盤點→實際輸入值；尚未盤點→預計剩料值
-  var triLeft  = (typeof getTriLeftForCalc === 'function') ? getTriLeftForCalc() : gv('nw_inv_tri_left');
+  var triLeft  = getTriThisWeekEst(); // 下週：以本週預計剩料計算
   var triFry   = gv('nw_inv_tri_fry');
   var base = Math.ceil(triangle / 2.8 - triLeft / 6);
   var pots = Math.max(0, base - triFry);
@@ -9652,7 +9661,7 @@ function recalcOilySeasoning() {
     var _nwTriLeft = document.getElementById('nw_inv_tri_left');
     var _nwTriFry  = document.getElementById('nw_inv_tri_fry');
     var _nwTriNext = document.getElementById('nw_inv_tri_next');
-    if (_nwTriLeft) _nwTriLeft.value = _invCkVal('q_tri_left', (!isNaN(_snapTriEst) ? Math.max(0, _snapTriEst - 5) : _snapTriEst), _triLeftEl);
+    // 「上週實際剩料」不以估計值覆蓋；下週計算改由 getTriThisWeekEst() 取本週預計剩料
     if (_nwTriFry)  _nwTriFry.value  = nextFirstHasTri ? 1 : 0;
     if (_nwTriNext) _nwTriNext.value = weekAfterFirstHasTri2b ? 1 : 0;
     // 油飯庫存：盤點完成時使用盤點值，否則用當前值
@@ -14406,8 +14415,23 @@ function recalcOilySeasoning() {
   // 導致計算「本週」（或任何非下週）鍋數時一律誤用剩料=0，使排程表上的鍋數
   // 比「盤點庫存」頁正確算出的鍋數還要多（未扣除實際剩料）。
   // 因為系統本來就只維護這一份剩料庫存，不分本週/下週，故一律讀取 nw_inv_tri_left。
+  // 下週（含以後）改用預計剩料：本週預計剩料，再依中間各週排程逐週結轉
   function getTriLeftForWeek(weekKeys) {
-    return parseFloat((document.getElementById('nw_inv_tri_left') || {}).value) || 0;
+    var cur = getCurrentWeekKeys();
+    if (!weekKeys || !weekKeys.length || weekKeys[0] <= cur[0]) return getTriLeftForCalc();
+    var left = getTriThisWeekEst();
+    var d = new Date(cur[0] + 'T12:00:00');
+    for (var w = 0; w < 52; w++) {
+      d.setDate(d.getDate() + 7);
+      var keys = getWeekKeysForDate(fmtDate(d.getFullYear(), d.getMonth()+1, d.getDate()));
+      if (keys[0] >= weekKeys[0]) break;
+      var bags = 0;
+      keys.forEach(function(k) {
+        ((schedData[k] || {}).items || []).forEach(function(it) { if (it.prod === 'triangle') bags += parseFloat(it.qty) || 0; });
+      });
+      left = triEstAfter(left, bags);
+    }
+    return left;
   }
 
   // ── 計算「炒三角圓」需炒鍋數 ──
@@ -21449,24 +21473,6 @@ window.setOverviewSource = function(src) {
     var _prev = window._overviewSource;
     window._overviewSource = 'cur';
     if (typeof recalcAll === 'function') recalcAll(); // 此次會存入 _curEstRem，並更新 tri_est_left_display
-
-    // ★ 在正式切換到 nw 前，先把 cur 模式算出的「預計剩料」快照寫入 nw_inv_tri_left
-    // 這樣 nw 模式的 recalcAll 第一次執行時，getTriLeftForCalc() 就能讀到正確的起始值
-    // 避免「欄位還是0 → 算出3 → 寫入3 → 再算出0 → 寫入0」的震盪循環
-    (function() {
-      var triIsChecked = false;
-      try { triIsChecked = !!localStorage.getItem('invck_q_tri_left'); } catch(e) {}
-      if (!triIsChecked) {
-        var estEl = document.getElementById('tri_est_left_display');
-        var triEl = document.getElementById('nw_inv_tri_left');
-        if (estEl && triEl && estEl.textContent !== '—') {
-          var estVal = parseFloat(estEl.textContent);
-          if (!isNaN(estVal)) {
-            triEl.value = Math.max(0, estVal);
-          }
-        }
-      }
-    })();
 
     window._overviewSource = 'nw'; // 正式切換
 
