@@ -3880,7 +3880,6 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
 <tr><td class="order-item">花生片</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">斤</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
 <tr><td class="order-item">孜然粉</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">包</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
 <tr><td class="order-item">白冰糖(3kg)</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">包</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
-<tr><td class="order-item">素蠔油</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">箱</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
 <tr><td class="order-item">可果美番茄醬</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">箱</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
 <tr><td class="order-item">萬家香純釀造醬油</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">箱</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
 <tr><td class="order-item">乳瑪琳</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">箱</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
@@ -3992,8 +3991,9 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
 <tr><td class="order-item">月桂葉(小磨坊)</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">包</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
 <tr><td class="order-item">俄力岡葉(小磨坊)</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">包</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
 <tr><td class="order-item">甜紅椒粉(小磨坊)</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">包</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
-<tr><td class="order-item">二砂糖</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">袋</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
-<tr><td class="order-item">豆瓣醬</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">罐</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
+<tr><td class="order-item">豪振二砂糖</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">袋</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
+<tr><td class="order-item">榮興豆瓣醬</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">罐</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
+<tr><td class="order-item">萬家香香菇素蠔油</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">箱</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
 <tr><td class="order-item">白荳蔻粉</td><td class="order-qty"><input type="number" inputmode="decimal" min="0" class="order-input" oninput="orderAutoSave()"></td><td class="order-unit">罐</td><td class="order-note"><input type="text" class="order-note-input" oninput="orderAutoSave()"></td></tr>
         </tbody>
       </table>
@@ -17427,6 +17427,28 @@ riceSeaLoadAll();
 
 // ===== 叫貨頁 儲存/載入/清除 =====
 var ORDER_KEY = 'order_data_v2';
+// 素蠔油由「永豐」移到「四通」：叫貨草稿是依欄位順序儲存，舊資料只需搬移一次
+(function() {
+  var FLAG = 'order_move_suhaoyou_v1';
+  try {
+    if (localStorage.getItem(FLAG)) return;
+    var names = Array.prototype.map.call(document.querySelectorAll('#tab-order .order-input'), function(el) {
+      return el.closest('tr').querySelector('.order-item').textContent.trim();
+    });
+    var from = names.indexOf('白冰糖(3kg)') + 1, to = names.indexOf('萬家香香菇素蠔油');
+    var raw = localStorage.getItem('order_data_v2');
+    if (raw && from > 0 && to > from) {
+      var old = JSON.parse(raw), moved = {};
+      Object.keys(old).forEach(function(k) {
+        var t = k.slice(0, 2), i = parseInt(k.slice(2), 10);
+        if (i === from) i = to; else if (i > from && i <= to) i -= 1;
+        moved[t + i] = old[k];
+      });
+      localStorage.setItem('order_data_v2', JSON.stringify(moved));
+    }
+    localStorage.setItem(FLAG, '1');
+  } catch(e) {}
+})();
 var ORDER_SCHED_KEY = 'order_sched_v1'; // 儲存每天的叫貨紀錄 { 'YYYY-MM-DD': [{item,qty,unit},...] }
 
 function orderSave() {
@@ -18647,10 +18669,10 @@ window.exportOrderMonthlyExcel = function() {
 // 所有品項清單
 var ALL_ORDER_ITEMS = [
   {item:'蠔油',unit:'箱'},{item:'醬油',unit:'箱'},{item:'麻油',unit:'箱'},{item:'番茄醬',unit:'箱'},
-  {item:'乳瑪琳',unit:'箱'},{item:'黑胡椒粉',unit:'箱'},{item:'黑胡椒粒',unit:'箱'},{item:'二砂',unit:'袋'},
+  {item:'乳瑪琳',unit:'箱'},{item:'黑胡椒粉',unit:'箱'},{item:'黑胡椒粒',unit:'箱'},{item:'豪振二砂糖',unit:'袋'},
   {item:'冬粉',unit:'箱'},{item:'木耳',unit:'箱'},{item:'甘草粉',unit:'箱'},{item:'五香粉',unit:'箱'},
   {item:'咖哩粉',unit:'箱'},{item:'孜然粉',unit:'包'},{item:'肉桂粉',unit:'盒'},{item:'黑豆豉',unit:'斤'},
-  {item:'豆瓣醬',unit:'罐'},{item:'耐熱袋2斤',unit:'包'},{item:'洗碗精',unit:'箱'},{item:'漂白水',unit:'箱'},
+  {item:'榮興豆瓣醬',unit:'罐'},{item:'耐熱袋2斤',unit:'包'},{item:'洗碗精',unit:'箱'},{item:'漂白水',unit:'箱'},
   {item:'荳蔻粉',unit:'罐'},{item:'花生仁片',unit:'斤'},{item:'松子',unit:'斤'},{item:'白冰糖',unit:'包'},
   {item:'烏醋',unit:'罐'},{item:'肉角v600',unit:'袋'},{item:'肉片v600',unit:'箱'},{item:'小麥肉片v-g790',unit:'箱'},
   {item:'爌肉精',unit:'箱'},{item:'鮮味多',unit:'箱'},{item:'紅麴醬',unit:'箱'},{item:'牛頭牌沙茶醬',unit:'箱'},
