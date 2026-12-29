@@ -11588,12 +11588,13 @@ function recalcOilySeasoning() {
     if (pots <= 0) { el.innerHTML = ''; return; }
     // 單鍋固定配方
     var WS = [
-      { name:'水',           val: 48,  unit:'kg'   },
+      { name:'水',           val: 30,  unit:'kg'   },
       { name:'鹽',           val: 1,   unit:'斤'   },
       { name:'鮮味多',       val: 220, unit:'g'    },
       { name:'活力鮮鮮奶油', val: 52,  unit:'罐'   },
       { name:'中筋麵粉',     val: 3,   unit:'kg'   },
       { name:'橄欖油',       val: 1,   unit:'罐2L' },
+      { name:'拌麵粉水',     val: 18,  unit:'kg'   },
     ];
     var h = '<div style="margin-top:12px;background:linear-gradient(135deg,#f5f5f5,#ececec);border:1px solid #bdbdbd;border-radius:8px;padding:12px">';
     h += '<div style="font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:6px;letter-spacing:1px">🥛 白醬・單鍋配方（共 <span style="color:var(--red)">' + pots + '</span> 鍋）</div>';
@@ -11605,7 +11606,10 @@ function recalcOilySeasoning() {
         + '<div style="font-size:13px;font-weight:700;color:#424242">' + disp + '</div>'
         + '</div>';
     });
-    h += '</div></div>';
+    h += '</div>';
+    h += '<div style="margin-top:8px;font-size:12px;font-weight:700;color:var(--red)">📝 備註：30 kg的水用大桶裝到卯釘上方</div>';
+    h += '<div style="margin-top:4px;font-size:12px;font-weight:700;color:var(--red)">📝 備註：拌麵粉水是加入炒好的麵粉油</div>';
+    h += '</div>';
     el.innerHTML = h;
   }
 
