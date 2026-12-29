@@ -4043,7 +4043,7 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
   <!-- 子頁: 當月叫貨一覽表 -->
   <div id="order-sub-monthly" style="display:none">
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
-      <button class="btn btn-secondary" onclick="window.showClearOrderSchedModal()" style="font-size:13px;color:var(--red);border-color:var(--red)">🗑️ 清除某天的叫貨資料</button>
+      <button class="btn btn-secondary" onclick="window.showClearOrderSchedModal()" style="font-size:13px;color:var(--red);border-color:var(--red)">🗑️ 清除某筆的叫貨資料</button>
       <button class="btn btn-primary" onclick="window.showArrivalModal()" style="font-size:13px;background:#2d6a4f;color:#fff;border:none">✅ 已到貨</button>
       <button class="btn btn-primary" onclick="window.showSupplementModal()" style="font-size:13px;background:#7b3fa0;color:#fff;border:none">📝 補登記</button>
       <button class="btn btn-primary" onclick="window.exportOrderMonthlyExcel()" style="font-size:13px;background:#1565c0;color:#fff;border:none">📥 當月叫貨記錄匯出</button>
@@ -18122,24 +18122,24 @@ window.showClearOrderSchedModal = function() {
   } else {
     dkeys.forEach(function(dk) {
       var dp = dk.split('-');
-      var m2 = parseInt(dp[1]); var d2 = parseInt(dp[2]);
-      var wd2 = (new Date(dk)).getDay();
-      var wLabel = ['日','一','二','三','四','五','六'][wd2];
-      var itemList = orderSched[dk];
-      var summary = Array.isArray(itemList) ? itemList.slice(0,3).map(function(x){return x.item+' '+x.qty+x.unit;}).join('、') : '';
-      if (Array.isArray(itemList) && itemList.length > 3) summary += '…';
-      selOptions += '<option value="'+dk+'">'+m2+'/'+d2+'（'+wLabel+'）'+(summary?' — '+summary:'')+'</option>';
+      var label = parseInt(dp[1]) + '/' + parseInt(dp[2]) + '（' + ['日','一','二','三','四','五','六'][new Date(dk).getDay()] + '）';
+      selOptions += '<optgroup label="' + label + '">';
+      (orderSched[dk] || []).forEach(function(x, i) {
+        var text = String(label + ' ' + x.item + ' ' + x.qty + (x.unit || '')).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+        selOptions += '<option value="' + dk + '|' + i + '">' + text + '</option>';
+      });
+      selOptions += '</optgroup>';
     });
   }
 
   overlay.innerHTML = '<div style="background:var(--paper);border:2px solid var(--border);border-radius:12px;max-width:480px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,0.25);overflow:hidden">'
     + '<div style="background:var(--ink);padding:14px 20px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--red)">'
     +   '<span style="font-size:20px">📅</span>'
-    +   '<span style="font-family:\'Noto Serif TC\',serif;font-size:16px;font-weight:700;color:var(--gold2);letter-spacing:2px">清除當月叫貨資料</span>'
+    +   '<span style="font-family:\'Noto Serif TC\',serif;font-size:16px;font-weight:700;color:var(--gold2);letter-spacing:2px">清除單筆叫貨資料</span>'
     + '</div>'
     + '<div style="padding:18px 20px">'
-    +   '<p style="font-size:13px;color:var(--ink2);font-weight:700;margin-bottom:10px">選擇要清除哪一天的叫貨資料：</p>'
-    +   '<p style="font-size:12px;color:var(--red);margin-bottom:12px">⚠️ 將同時清除該日排程中附加的叫貨品項</p>'
+    +   '<p style="font-size:13px;color:var(--ink2);font-weight:700;margin-bottom:10px">選擇要清除哪一筆叫貨資料：</p>'
+    +   '<p style="font-size:12px;color:var(--red);margin-bottom:12px">⚠️ 將同時清除該日排程中的這一筆叫貨品項</p>'
     +   '<select id="clear-order-sched-datesel" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:\'Noto Sans TC\',sans-serif;background:#fffef9;color:var(--ink2)">'
     +     selOptions
     +   '</select>'
@@ -18157,29 +18157,40 @@ window.showClearOrderSchedModal = function() {
 window._doClearOrderSched = function() {
   var sel = document.getElementById('clear-order-sched-datesel');
   if (!sel || !sel.value) return;
-  var dk = sel.value;
+  var pick = sel.value.split('|');
+  var dk = pick[0], idx = parseInt(pick[1], 10);
 
-  // 從 ORDER_SCHED_KEY 移除該日
+  // 只移除選到的那一筆
   var orderSched = {};
   try { orderSched = JSON.parse(localStorage.getItem(ORDER_SCHED_KEY) || '{}'); } catch(e) {}
-  delete orderSched[dk];
+  var list = orderSched[dk] || [];
+  var target = list[idx];
+  if (!target) return;
+  if (!confirm('確定要清除「' + target.item + ' ' + target.qty + (target.unit || '') + '」這一筆嗎？')) return;
+  list.splice(idx, 1);
+  if (!list.length) delete orderSched[dk];
   try { localStorage.setItem(ORDER_SCHED_KEY, JSON.stringify(orderSched)); } catch(e) {}
 
-  // 從排程 schedule_v2 中移除該日附加的叫貨 note 標記（以 【叫貨】 開頭的 note 段落）
+  // 一併移除這一筆的到貨紀錄
+  try {
+    var arr = JSON.parse(localStorage.getItem('order_arrival_v1') || '{}');
+    if (arr[dk]) {
+      delete arr[dk][target.item + '_' + target.qty];
+      localStorage.setItem('order_arrival_v1', JSON.stringify(arr));
+    }
+  } catch(e) {}
+
+  // 排程中只移除同品項、同單位的那一筆
   var SCHD_KEY = window._SCHD_KEY || 'schedule_v2';
   var sd = {};
   try { sd = JSON.parse(localStorage.getItem(SCHD_KEY) || '{}'); } catch(e) {}
-  if (sd[dk]) {
-    // 清除 orderItems 欄位
-    delete sd[dk].orderItems;
+  if (sd[dk] && sd[dk].orderItems) {
+    sd[dk].orderItems = sd[dk].orderItems.filter(function(x) { return !(x.item === target.item && x.unit === target.unit); });
+    if (!sd[dk].orderItems.length) delete sd[dk].orderItems;
     try { localStorage.setItem(SCHD_KEY, JSON.stringify(sd)); } catch(e) {}
-    // 重新建立排程表（若目前在排程頁）
-    if (typeof buildMonthlySchedule === 'function') {
-      var parts = dk.split('-');
-      var y = parseInt(parts[0]), m2 = parseInt(parts[1]);
-      if (window._schedYear === y && window._schedMonth === m2) {
-        buildMonthlySchedule();
-      }
+    var parts = dk.split('-');
+    if (typeof buildMonthlySchedule === 'function' && window._schedYear === +parts[0] && window._schedMonth === +parts[1]) {
+      buildMonthlySchedule();
     }
   }
 
@@ -18387,6 +18398,32 @@ function appendOrderToSchedule(dateKey, items) {
   }
 }
 
+// ── 由（修改過的）LINE 訊息解析出叫貨品項與日期 ──
+function parseOrderMessage(text, originals) {
+  // 頁面上所有品項，供比對名稱、單位、廠商
+  var known = originals.slice();
+  document.querySelectorAll('#tab-order .card.order-card').forEach(function(card) {
+    var supplier = ((card.querySelector('.card-title') || {}).textContent || '').trim();
+    card.querySelectorAll('tbody tr:not(.order-subheader)').forEach(function(row) {
+      var n = row.querySelector('.order-item'), u = row.querySelector('.order-unit');
+      if (n) known.push({ item: n.textContent.trim(), unit: u ? u.textContent.trim() : '', supplier: supplier });
+    });
+  });
+  var result = { items: [], skipped: [], month: 0, day: 0 };
+  text.split('\n').forEach(function(raw) {
+    var line = raw.trim().replace(/[０-９．]/g, function(c) { return String.fromCharCode(c.charCodeAt(0) - 65248); });
+    if (!line || /^(麻煩叫貨|謝謝(你|您)?)[！!。~～]*$/.test(line)) return;
+    var d = line.match(/^(\d{1,2})\/(\d{1,2})\s*([（(].*[）)])?$/);
+    if (d) { result.month = +d[1]; result.day = +d[2]; return; }
+    var m = line.match(/^(.+?)\s*[:：xX×*]?\s*(\d+(?:\.\d+)?)\s*([^\d\s（()）]{0,6})\s*(?:[（(].*[）)])?$/);
+    if (!m || !(parseFloat(m[2]) > 0)) { result.skipped.push(raw.trim()); return; }
+    var name = m[1].trim();
+    var hit = known.filter(function(k) { return k.item === name; })[0];
+    result.items.push({ item: name, qty: parseFloat(m[2]), unit: m[3] || (hit ? hit.unit : ''), supplier: hit ? hit.supplier : '' });
+  });
+  return result;
+}
+
 window.sendLineOrder = function() {
   var orderItems = collectOrderItems();
 
@@ -18426,7 +18463,7 @@ window.sendLineOrder = function() {
   head.style.cssText = 'background:#06C755;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0';
   head.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.477 2 2 6.065 2 11.13c0 4.557 3.59 8.356 8.438 9.001.328.07.775.217.888.498.102.255.067.654.033.912l-.144.86c-.044.255-.203 1.002.878.546 1.082-.456 5.835-3.44 7.963-5.89C21.41 15.29 22 13.28 22 11.13 22 6.065 17.523 2 12 2z"/></svg>'
     + '<div style="flex:1"><div style="color:#fff;font-size:15px;font-weight:700;letter-spacing:1px">🛒 LINE 叫貨</div>'
-    + '<div style="color:rgba(255,255,255,0.85);font-size:11px;margin-top:2px">可直接修改內容後開啟 LINE</div></div>';
+    + '<div style="color:rgba(255,255,255,0.85);font-size:11px;margin-top:2px">修改後的訊息內容會寫入叫貨紀錄</div></div>';
 
   var editWrap = document.createElement('div');
   editWrap.style.cssText = 'padding:16px 20px 8px;background:#f7fdf9;flex:1';
@@ -18485,7 +18522,24 @@ window.sendLineOrder = function() {
     var lineFallback = 'https://line.me/R/share?text=' + encoded;
     var ua = navigator.userAgent || '';
     var isMobile = /Android|iPhone|iPad/i.test(ua);
-    appendOrderToSchedule(todayKey, orderItems);
+    var finalItems = orderItems, finalKey = todayKey;
+    if (text.replace(/\r/g, '') !== msg) {
+      // 訊息有變動：以訊息內容為主
+      var parsed = parseOrderMessage(text, orderItems);
+      if (!parsed.items.length) {
+        alert('訊息中找不到可記錄的品項。\n請用「品名 數量單位」的格式，一行一項。');
+        return;
+      }
+      if (parsed.skipped.length && !confirm('以下內容無法辨識，不會寫入叫貨紀錄：\n\n' + parsed.skipped.join('\n') + '\n\n仍要開啟 LINE 嗎？')) return;
+      finalItems = parsed.items;
+      if (parsed.month >= 1 && parsed.month <= 12 && parsed.day >= 1 && parsed.day <= 31) {
+        // 取離今天最近的年份（處理跨年）
+        var y = now.getFullYear(), diff = parsed.month - (now.getMonth() + 1);
+        if (diff < -6) y++; else if (diff > 6) y--;
+        finalKey = y + '-' + String(parsed.month).padStart(2,'0') + '-' + String(parsed.day).padStart(2,'0');
+      }
+    }
+    appendOrderToSchedule(finalKey, finalItems);
     buildOrderMonthlyView();
     // 開啟 LINE 後自動清除所有叫貨輸入數值
     document.querySelectorAll('#tab-order .order-input').forEach(function(el) { el.value = ''; });
@@ -19357,7 +19411,7 @@ window._openArrivalLineModal = function(defaultMsg) {
   head.style.cssText = 'background:#06C755;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0';
   head.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.477 2 2 6.065 2 11.13c0 4.557 3.59 8.356 8.438 9.001.328.07.775.217.888.498.102.255.067.654.033.912l-.144.86c-.044.255-.203 1.002.878.546 1.082-.456 5.835-3.44 7.963-5.89C21.41 15.29 22 13.28 22 11.13 22 6.065 17.523 2 12 2z"/></svg>'
     + '<div><div style="color:#fff;font-size:15px;font-weight:700;letter-spacing:1px">📦 LINE 到貨回報</div>'
-    + '<div style="color:rgba(255,255,255,0.85);font-size:11px;margin-top:2px">可直接修改內容後開啟 LINE</div></div>';
+    + '<div style="color:rgba(255,255,255,0.85);font-size:11px;margin-top:2px">修改後的訊息內容會寫入叫貨紀錄</div></div>';
 
   var editWrap = document.createElement('div');
   editWrap.style.cssText = 'padding:16px 20px 8px;background:#f7fdf9;flex:1';
