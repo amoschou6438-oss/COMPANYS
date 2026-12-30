@@ -23370,5 +23370,21 @@ function debugFixNow() {
   else init();
 })();
 </script>
+<script>
+// 三角圓剩料標題：已盤點→本週實際剩料，未盤點→上週實際剩料
+(function () {
+  function sync() {
+    var text = (triCountedInWeek() ? '本週' : '上週') + '實際剩料（盆）';
+    ['nw_inv_tri_left', 'home_inv_tri_left'].forEach(function (id) {
+      var el = document.getElementById(id);
+      var row = el && el.closest('.irow');
+      var label = row && row.querySelector('label');
+      if (label && label.textContent !== text) label.textContent = text;
+    });
+  }
+  sync();
+  setInterval(sync, 500);
+})();
+</script>
 </body>
 </html>
