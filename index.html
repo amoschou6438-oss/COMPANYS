@@ -4461,7 +4461,25 @@ function triEstAfter(start, bags) {
   var pots = bags > 0 ? Math.ceil(bags / 2.8 - start / 6) : 0;
   return Math.max(0, Math.round((start + pots * 6 - bags * (6 / 2.8)) * 10) / 10);
 }
+// 盤點時間是否落在指定週（週一 06:00 起算）
+function triCountedInWeek(weekStr) {
+  try {
+    var r = JSON.parse(localStorage.getItem('invck_q_tri_left'));
+    if (!r || !r.ts) return false;
+    var d = new Date(r.ts - 6 * 3600 * 1000);
+    d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    var w = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    if (!weekStr) {
+      var n = new Date(Date.now() - 6 * 3600 * 1000);
+      n.setDate(n.getDate() - (n.getDay() + 6) % 7);
+      weekStr = n.getFullYear() + '-' + String(n.getMonth()+1).padStart(2,'0') + '-' + String(n.getDate()).padStart(2,'0');
+    }
+    return w === weekStr;
+  } catch (e) { return false; }
+}
 function getTriThisWeekEst() {
+  // 本週已盤點：盤點值就是本週庫存，下週直接用它計算
+  if (triCountedInWeek()) return getTriLeftForCalc();
   var el = document.getElementById('cw_q_triangle') || document.getElementById('q_triangle');
   return triEstAfter(getTriLeftForCalc(), el ? (parseFloat(el.value) || 0) : 0);
 }
@@ -17806,6 +17824,7 @@ function nwInvCkDone(srcId, nwId) {
     String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   var record = JSON.stringify({ val: val, time: timeStr, ts: now.getTime() });
   try { localStorage.setItem('invck_'+srcId, record); } catch(e) {}
+  recalcAll(); // 盤點狀態寫入後重新計算下週
   // 用 setTimeout 確保在 recalcAll debounce 結束後才更新按鈕，避免被覆蓋
   setTimeout(function() {
     var nwBtn = document.getElementById('nw_invck-btn-' + srcId);
@@ -23254,7 +23273,7 @@ function debugFixNow() {
     // 逐週結轉（即使好幾週沒開網頁也能接上）
     var d = new Date(r.week + 'T12:00:00'), left = Number(r.start) || 0, bags = Number(r.bags) || 0;
     while (ymd(d) < week) {
-      left = estLeft(left, bags);
+      if (!triCountedInWeek(ymd(d))) left = estLeft(left, bags);
       d.setDate(d.getDate() + 7);
       bags = schedBags(d);
     }
