@@ -2285,9 +2285,14 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
       <div class="dl-modal-title">📨 月底報表匯出</div>
       <div class="sched-import-bar" style="border:none;padding:0;margin:0;background:transparent">
         <div class="sched-import-hint">分別匯出「實際製作記錄／班表」及「當月叫貨一覽表」的 Excel 檔，匯出後可直接開啟 LINE 傳送報表給相關人員。</div>
+        <div class="sched-import-row" style="align-items:center;gap:8px;margin-bottom:10px">
+          <span style="font-size:13px;font-weight:700;color:var(--ink2)">報表年月</span>
+          <select id="home-export-year" aria-label="報表年份" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--paper);color:var(--ink);font-size:13px;font-family:'Noto Sans TC',sans-serif"></select>
+          <select id="home-export-month" aria-label="報表月份" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--paper);color:var(--ink);font-size:13px;font-family:'Noto Sans TC',sans-serif"></select>
+        </div>
         <div class="sched-import-row" style="flex-direction:column;align-items:flex-start;gap:8px">
           <button type="button" onclick="window.homeExportActualExcel()" style="padding:8px 16px;border:1px solid var(--gold);border-radius:6px;background:var(--gold);color:var(--ink);font-size:13px;cursor:pointer;font-family:'Noto Sans TC',sans-serif;font-weight:700">📊 匯出實際製作記錄／班表 Excel</button>
-          <button type="button" onclick="window.homeExportOrderExcel()" style="padding:8px 16px;border:1px solid #1565c0;border-radius:6px;background:#eaf2fb;color:#1565c0;font-size:13px;cursor:pointer;font-family:'Noto Sans TC',sans-serif;font-weight:700">📋 匯出當月叫貨一覽表記錄 Excel</button>
+          <button type="button" onclick="window.homeExportOrderExcel()" style="padding:8px 16px;border:1px solid #1565c0;border-radius:6px;background:#eaf2fb;color:#1565c0;font-size:13px;cursor:pointer;font-family:'Noto Sans TC',sans-serif;font-weight:700">📋 匯出叫貨一覽表記錄 Excel</button>
           <button type="button" onclick="window.homeOpenLineForReport()" style="padding:8px 16px;border:none;border-radius:6px;background:#06C755;color:#fff;font-size:13px;cursor:pointer;font-family:'Noto Sans TC',sans-serif;font-weight:700">💬 開啟 LINE 傳送報表</button>
         </div>
         <div id="home-month-end-export-msg" style="font-size:12px;margin-top:8px;min-height:14px;color:var(--ink3)"></div>
@@ -18593,11 +18598,11 @@ window.sendLineOrder = function() {
   overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.remove(); });
 };
 // ===== 當月叫貨記錄匯出 Excel =====
-window.exportOrderMonthlyExcel = function() {
-  if (typeof XLSX === 'undefined') { window.ensureXLSX().then(function(){ window.exportOrderMonthlyExcel(); }).catch(function(e){ alert(e.message); }); return; }
+window.exportOrderMonthlyExcel = function(selY, selM) {
+  if (typeof XLSX === 'undefined') { window.ensureXLSX().then(function(){ window.exportOrderMonthlyExcel(selY, selM); }).catch(function(e){ alert(e.message); }); return; }
   var now = new Date();
-  var year  = _orderMonthYear  || now.getFullYear();
-  var month = _orderMonthMonth || (now.getMonth() + 1);
+  var year  = selY || _orderMonthYear  || now.getFullYear();
+  var month = selM || _orderMonthMonth || (now.getMonth() + 1);
 
   var orderSched = {};
   try { orderSched = JSON.parse(localStorage.getItem(ORDER_SCHED_KEY) || '{}'); } catch(e) {}
@@ -18675,8 +18680,8 @@ window.exportOrderMonthlyExcel = function() {
   }
 
   if (rows.length === 0) {
-    alert('本月無叫貨記錄可匯出。');
-    return;
+    alert(year + '年' + month + '月無叫貨記錄可匯出。');
+    return false;
   }
 
   var wb = XLSX.utils.book_new();
@@ -18764,6 +18769,7 @@ window.exportOrderMonthlyExcel = function() {
 
   var fileName = year + '年' + month + '月叫貨記錄.xlsx';
   XLSX.writeFile(wb, fileName);
+  return true;
 };
 
 // ===== 補登記功能 =====
@@ -21268,15 +21274,15 @@ window.AR = (function() {
     },
 
     // 匯出 Excel
-    exportExcel: function() {
-      if (typeof XLSX === 'undefined') { window.ensureXLSX().then(function(){ window.AR.exportExcel(); }).catch(function(e){ alert(e.message); }); return; }
-      var ym  = getSelYM();
+    exportExcel: function(selY, selM) {
+      if (typeof XLSX === 'undefined') { window.ensureXLSX().then(function(){ window.AR.exportExcel(selY, selM); }).catch(function(e){ alert(e.message); }); return; }
+      var ym  = (selY && selM) ? { y:selY, m:selM } : getSelYM();
       var y = ym.y, m = ym.m;
       // ── 匯出前自動同步排程到實際記錄，確保資料最新 ──
       var actualData = initMonthFromSched(y, m);
       var mk  = monthKey(y, m);
       var rec = actualData[mk];
-      if (!rec) { alert('請先載入排程！'); return; }
+      if (!rec || !Object.keys(rec).length) { alert(y + '年' + m + '月無排程或實際製作記錄可匯出。'); return false; }
       var days = new Date(y, m, 0).getDate();
 
       var wb = XLSX.utils.book_new();
@@ -21347,6 +21353,7 @@ window.AR = (function() {
       var fname = y + '年' + m + '月_實際製作班表.xlsx';
       XLSX.writeFile(wb, fname);
       setStatus('✅ 已匯出：'+fname, 'var(--gold2)');
+      return true;
     }
   };
 
@@ -22794,36 +22801,53 @@ function debugFixNow() {
     if (el) { el.textContent = msg; el.style.color = color || 'var(--ink3)'; }
   }
 
+  // 年月選單：年份涵蓋有資料的年份與今年前後一年，預設為本月
+  function _homeExportInitYM() {
+    var yEl = document.getElementById('home-export-year');
+    var mEl = document.getElementById('home-export-month');
+    if (!yEl || !mEl) return;
+    var now = new Date(), cur = now.getFullYear();
+    var min = cur - 1, max = cur + 1;
+    ['schedule_v2', 'order_sched_v1', 'actual_record_v2'].forEach(function(key) {
+      try {
+        Object.keys(JSON.parse(localStorage.getItem(key) || '{}')).forEach(function(k) {
+          var y = parseInt(k, 10);
+          if (y >= 2000 && y <= 2100) { min = Math.min(min, y); max = Math.max(max, y); }
+        });
+      } catch (e) {}
+    });
+    yEl.innerHTML = ''; mEl.innerHTML = '';
+    for (var y = min; y <= max; y++) yEl.add(new Option(y + ' 年', y));
+    for (var m = 1; m <= 12; m++) mEl.add(new Option(m + ' 月', m));
+    yEl.value = cur;
+    mEl.value = now.getMonth() + 1;
+  }
+
   window.openHomeMonthEndExportModal = function() {
     _homeExportMsg('');
+    _homeExportInitYM();
     window.dlOpenModal('modal-month-end-export');
   };
 
+  function _homeExportRun(name, exporter) {
+    var y = parseInt(document.getElementById('home-export-year').value, 10);
+    var m = parseInt(document.getElementById('home-export-month').value, 10);
+    var label = y + '年' + m + '月' + name;
+    _homeExportMsg('⏳ 匯出中…');
+    window.ensureXLSX().then(function() {
+      if (exporter(y, m)) _homeExportMsg('✅ 已匯出 ' + label + ' Excel', '#2d6a4f');
+      else _homeExportMsg('⚠️ ' + label + ' 沒有可匯出的資料', 'var(--red)');
+    }).catch(function(e) {
+      _homeExportMsg('⚠️ 匯出' + label + '時發生錯誤：' + e.message, 'var(--red)');
+    });
+  }
+
   window.homeExportActualExcel = function() {
-    try {
-      if (window.AR && typeof window.AR.init === 'function') window.AR.init();
-      if (window.AR && typeof window.AR.exportExcel === 'function') {
-        window.AR.exportExcel();
-        _homeExportMsg('✅ 已匯出實際製作記錄／班表 Excel', '#2d6a4f');
-      } else {
-        _homeExportMsg('⚠️ 找不到班表匯出功能，請至「排程 ＆ 叫貨」分頁的實際製作記錄使用匯出功能', 'var(--red)');
-      }
-    } catch (e) {
-      _homeExportMsg('⚠️ 匯出班表時發生錯誤：' + e.message, 'var(--red)');
-    }
+    _homeExportRun('實際製作班表', function(y, m) { return window.AR.exportExcel(y, m); });
   };
 
   window.homeExportOrderExcel = function() {
-    try {
-      if (typeof window.exportOrderMonthlyExcel === 'function') {
-        window.exportOrderMonthlyExcel();
-        _homeExportMsg('✅ 已匯出當月叫貨一覽表 Excel', '#2d6a4f');
-      } else {
-        _homeExportMsg('⚠️ 找不到當月叫貨記錄匯出功能，請至「叫貨輸入」分頁使用匯出功能', 'var(--red)');
-      }
-    } catch (e) {
-      _homeExportMsg('⚠️ 匯出叫貨記錄時發生錯誤：' + e.message, 'var(--red)');
-    }
+    _homeExportRun('叫貨一覽表', function(y, m) { return window.exportOrderMonthlyExcel(y, m); });
   };
 
   // 開啟 LINE（手機優先開啟 LINE App，未安裝則自動改開網頁版；桌機直接開啟網頁版）
